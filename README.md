@@ -2,6 +2,8 @@
 
 ![RAKSHA OS — A Linux system with a native cognitive layer](assets/raksha-hero.svg)
 
+<h1>🜂 AWARENESS, NOT PERMISSION.</h1>
+
 <a href="https://github.com/PasanRS/Raksha-OS">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&duration=3200&pause=1100&color=00F5FF&center=true&vCenter=true&width=780&lines=A+Linux+system+with+a+native+cognitive+layer;AWARENESS%2C+NOT+PERMISSION.;Boot+the+system.+Keep+your+context.+Build+with+intent.;Built+to+be+understood.+Built+to+be+owned." alt="Raksha OS Typing Banner" />
 </a>
@@ -58,6 +60,9 @@ The system is built around three layers:
 | **The nervous system** | Ash services, timers, Harness, gateways, health checks, Trinity multi-agent room, local dashboard, and task execution |
 | **The cognitive layer** | Local `llama.cpp` inference (`gemma-4-E2B_q4_0-it.gguf`), structured SQLite FTS5 session memory, consolidation, and optional external model routes |
 
+> [!IMPORTANT]
+> ### 🜂 AWARENESS, NOT PERMISSION.
+>
 > **Principle:** The user controls the machine. The AI runtime is designed to run locally, with integration and external access controlled by the installation's owner.
 
 ---
