@@ -1,0 +1,6 @@
+model:
+  base_url: "http://localhost:8080/v1"
+  default: "gemma"
+  provider: "custom"
+agent:
+  service_tier: "fast"

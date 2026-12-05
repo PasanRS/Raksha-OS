@@ -1,0 +1,38 @@
+{
+  "title": "Raksha OS (Awakening Edition): Sovereign Linux Operating System with Native Local Cognitive Layer (Ash)",
+  "upload_type": "software",
+  "description": "Debian 13-based sovereign Linux operating system combining a custom KDE Plasma desktop, bootable Live + Calamares graphical installer, native Sentry security watchdog, and a system-level local AI runtime (Ash). Features loopback-only local llama.cpp inference, executive Harness orchestration, structured SQLite FTS5 memory, autonomic heartbeat/dreaming/consolidation services, Trinity multi-agent room, and reproducible Debian-to-Raksha conversion tooling.",
+  "creators": [
+    {
+      "name": "Senanayake, Pasan Rathsara",
+      "orcid": "0009-0005-0722-9814"
+    }
+  ],
+  "license": "Apache-2.0",
+  "keywords": [
+    "Linux",
+    "Operating System",
+    "Debian 13",
+    "KDE Plasma",
+    "Local LLM",
+    "llama.cpp",
+    "Sovereign AI",
+    "Agentic OS",
+    "Cybersecurity",
+    "Calamares"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.24814472",
+      "relation": "isSupplementedBy",
+      "resource_type": "software",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.24814337",
+      "relation": "isSupplementedBy",
+      "resource_type": "software",
+      "scheme": "doi"
+    }
+  ]
+}

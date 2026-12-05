@@ -1,0 +1,15 @@
+# User Profile Template
+# Copy to /var/lib/ash/identity/USER.md on first boot and personalize locally.
+
+## Identity
+- Name: (Your Name)
+- Linux username: (Your Username)
+- Preferred assistant name: Ash
+
+## Hardware
+- Auto-detected or filled in locally on this machine
+
+## Preferences
+- Local-first execution ("Awareness, Not Permission")
+- Direct, transparent technical communication
+- External integrations disabled until explicitly paired by the machine owner

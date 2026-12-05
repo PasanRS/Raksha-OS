@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+candidate="${OPENCLAW_BIN:-}"
+if [[ -z "$candidate" ]]; then
+  candidate="$(command -v openclaw 2>/dev/null || true)"
+fi
+if [[ -z "$candidate" ]]; then
+  while IFS= read -r candidate; do
+    [[ -x "$candidate" ]] && break
+  done < <(find /root /home -type f -path '*/openclaw.mjs' -print 2>/dev/null)
+fi
+[[ -n "$candidate" && -f "$candidate" ]] || {
+  echo "Raksha gateway: OpenClaw runtime was not found" >&2
+  exit 127
+}
+
+exec /usr/bin/node "$candidate" "$@"

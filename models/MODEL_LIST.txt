@@ -1,0 +1,11 @@
+# Repository-owned runtime model
+# Stored inside the split Git LFS artifact under artifacts/raksha-runtime/.
+# The converter verifies this identity before reporting success:
+#   size: 3349516256 bytes
+#   SHA-256: fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634
+gemma-4-E2B_q4_0-it.gguf
+
+# Additional local models are not part of the default converter artifact:
+NVIDIA-Nemotron3-Nano-4B-Q4_K_M.gguf
+UI-TARS-2B-SFT-Q4_K_M.gguf
+UI-TARS-2B-SFT-mmproj-fp16.gguf

@@ -1,0 +1,40 @@
+{
+  "gateway": {
+    "mode": "local",
+    "bind": "loopback",
+    "port": 8888
+  },
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "local-ash/gemma"
+      },
+      "workspace": "/var/lib/raksha/obsidian/instincts/Vault/Ash_Cortex"
+    }
+  },
+  "models": {
+    "mode": "replace",
+    "providers": {
+      "local-ash": {
+        "baseUrl": "http://127.0.0.1:8080/v1",
+        "apiKey": "local-only",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "gemma",
+            "name": "Raksha Gemma 4"
+          }
+        ]
+      }
+    }
+  },
+  "mcp": {
+    "servers": {
+      "raksha-harness": {
+        "enabled": true,
+        "command": "python3",
+        "args": ["/opt/ash-core/harness/harness_client.py"]
+      }
+    }
+  }
+}

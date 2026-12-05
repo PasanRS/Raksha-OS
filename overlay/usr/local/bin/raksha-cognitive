@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+base=/opt/raksha/llama.cpp
+model="$base/models/gemma-4-E2B_q4_0-it.gguf"
+cuda_dir="$base/runtime/cuda"
+cpu_dir="$base/runtime/cpu"
+runtime_dir="$cpu_dir"
+args=(-m "$model" -ngl 0 -c 8192 --host 127.0.0.1 --port 8080)
+
+[[ -f "$model" ]] || {
+    echo "Raksha cognitive engine: Gemma 4 model is missing: $model" >&2
+    exit 66
+}
+
+# Prefer the packaged CUDA runtime only when this machine can actually load it.
+# Every bundle also carries a generic x86-64 CPU runtime for other laptops.
+if command -v nvidia-smi >/dev/null 2>&1 \
+    && nvidia-smi >/dev/null 2>&1 \
+    && [[ -x "$cuda_dir/llama-server" ]] \
+    && ! ldd "$cuda_dir/llama-server" 2>/dev/null | grep -q 'not found'; then
+    runtime_dir="$cuda_dir"
+    args=(-m "$model" -ngl 99 -c 131072 --host 127.0.0.1 --port 8080)
+fi
+
+server="$runtime_dir/llama-server"
+[[ -x "$server" ]] || {
+    echo "Raksha cognitive engine: packaged llama-server is missing: $server" >&2
+    exit 127
+}
+
+export LD_LIBRARY_PATH="$runtime_dir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec "$server" "${args[@]}"

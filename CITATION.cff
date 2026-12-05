@@ -1,0 +1,51 @@
+cff-version: 1.2.0
+message: "If you use Raksha OS, the Ash cognitive runtime, or its Debian/Calamares integration tooling in your research or engineering, please cite it using these metadata."
+type: software
+title: "Raksha OS (Awakening Edition): Sovereign Linux Operating System with Native Local Cognitive Layer (Ash)"
+version: "5.2.0"
+date-released: "2026-12-06"
+license: Apache-2.0
+repository-code: "https://github.com/PasanRS/Raksha-OS"
+url: "https://github.com/PasanRS/Raksha-OS"
+abstract: >-
+  Raksha OS (Awakening Edition) is a Debian 13-based sovereign Linux operating
+  system combining a custom KDE Plasma desktop, a bootable Live and Calamares
+  graphical installer environment, native Sentry watchdog protection, and a
+  system-level local AI runtime named Ash. Designed around the principle of
+  "Awareness, Not Permission," Raksha OS runs local llama.cpp inference,
+  executive tool orchestration (Harness), structured local SQLite FTS5 memory,
+  autonomic heartbeat and consolidation timers, and loopback-only local
+  interfaces with opt-in external gateways.
+keywords:
+  - linux
+  - operating-system
+  - debian
+  - kde-plasma
+  - local-llm
+  - llama-cpp
+  - sovereign-ai
+  - agentic-os
+  - cybersecurity
+  - calamares
+authors:
+  - family-names: Senanayake
+    given-names: Pasan Rathsara
+    orcid: "https://orcid.org/0009-0005-0722-9814"
+    email: "prs.vid@gmail.com"
+references:
+  - type: software
+    title: "Raksha Mobile OS (Awakening Edition): Sovereign Android 17 Edge-AI and Cybersecurity Dual-Boot Environment"
+    doi: "10.5281/zenodo.24814472"
+    url: "https://github.com/PasanRS/Raksha-Mobile-OS"
+    authors:
+      - family-names: Senanayake
+        given-names: Pasan Rathsara
+        orcid: "https://orcid.org/0009-0005-0722-9814"
+  - type: software
+    title: "Sentry V2: Multi-Distro Linux Hardening and 24/7 Atomic Watchdog Suite"
+    doi: "10.5281/zenodo.24814337"
+    url: "https://github.com/PasanRS/Sentry-V2"
+    authors:
+      - family-names: Senanayake
+        given-names: Pasan Rathsara
+        orcid: "https://orcid.org/0009-0005-0722-9814"

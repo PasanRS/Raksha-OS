@@ -1,0 +1,20 @@
+[Unit]
+Description=Ash Durable Task Worker
+After=ash-interface.service raksha-cognitive.service
+Wants=ash-interface.service raksha-cognitive.service
+
+[Service]
+Type=simple
+User=raksha
+Group=raksha
+WorkingDirectory=/usr/local/lib/ash
+Environment=ASH_HOME=/var/lib/ash
+Environment=LLAMA_URL=http://127.0.0.1:8080/v1/chat/completions
+ExecStart=/usr/bin/python3 /usr/local/lib/ash/agent-loop.py --worker
+Restart=always
+RestartSec=5
+StandardOutput=append:/var/lib/ash/logs/ash.log
+StandardError=append:/var/lib/ash/logs/ash.log
+
+[Install]
+WantedBy=multi-user.target

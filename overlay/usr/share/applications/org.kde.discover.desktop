@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Raksha Marketplace
+GenericName=Raksha Software Marketplace
+Comment=Discover and manage software for Raksha OS
+Exec=plasma-discover %U
+Icon=org.kde.discover
+Terminal=false
+Categories=Qt;KDE;System;
+StartupNotify=true
+StartupWMClass=plasma-discover
+Actions=Updates;Sources;
+
+[Desktop Action Updates]
+Name=Raksha OS Updates
+Exec=plasma-discover --mode=update
+
+[Desktop Action Sources]
+Name=Software Sources
+Exec=plasma-discover --mode=Sources

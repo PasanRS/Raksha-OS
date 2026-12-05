@@ -1,0 +1,15 @@
+[Unit]
+Description=Raksha OS Out-of-Band Sentry Defibrillator
+After=network.target ash-defibrillator.service
+Wants=ash-defibrillator.service
+
+[Service]
+Type=simple
+ExecStart=/bin/bash /usr/local/bin/raksha-defibrillator.sh
+Restart=on-failure
+RestartSec=5
+User=root
+Group=root
+
+[Install]
+WantedBy=multi-user.target

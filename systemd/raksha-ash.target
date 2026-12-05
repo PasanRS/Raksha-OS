@@ -1,0 +1,25 @@
+[Unit]
+Description=Raksha OS and Ash Live Stack
+Documentation=https://github.com/PasanRS/Raksha-OS
+
+# Continuously running services observed on the live system.
+Wants=raksha-cognitive.service
+Wants=raksha-harness.service
+Wants=raksha-dashboard.service
+Wants=raksha-gateway.service
+Wants=ash-interface.service
+Wants=ash-native-executor.service
+Wants=ash-task-worker.service
+Wants=ash-whatsapp.service
+Wants=ash-defibrillator.service
+Wants=raksha-defibrillator.service
+
+# Autonomic schedules. The triggered one-shot services are linked to this
+# target through the shared PartOf drop-in installed by the setup script.
+Wants=ash-core.timer
+Wants=ash-heartbeat.timer
+Wants=ash-dreaming.timer
+Wants=ash-memory.timer
+
+[Install]
+WantedBy=multi-user.target

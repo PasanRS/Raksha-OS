@@ -1,0 +1,17 @@
+1) Plymouth boot anim
+   sudo mkdir -p /usr/share/plymouth/themes/raksha
+   sudo cp Raksha-OS/overlay/usr/share/plymouth/themes/raksha/* /usr/share/plymouth/themes/raksha/
+   sudo update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth /usr/share/plymouth/themes/raksha/raksha.plymouth 100
+   sudo plymouth-set-default-theme raksha -R
+
+2) GRUB theme
+   sudo mkdir -p /boot/grub/themes/raksha
+   sudo cp Raksha-OS/overlay/boot/grub/themes/raksha/theme.txt /boot/grub/themes/raksha/theme.txt
+   sudo cp Raksha-OS/overlay/etc/default/grub.d/10-raksha-branding.cfg /etc/default/grub.d/10-raksha-branding.cfg
+   sudo update-grub
+
+3) SDDM login theme
+   sudo mkdir -p /usr/share/sddm/themes/raksha /usr/share/backgrounds/raksha
+   sudo cp Raksha-OS/overlay/usr/share/sddm/themes/raksha/* /usr/share/sddm/themes/raksha/
+   sudo cp Raksha-OS/overlay/etc/sddm.conf.d/10-raksha.conf /etc/sddm.conf.d/10-raksha.conf
+   sudo systemctl restart sddm

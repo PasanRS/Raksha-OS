@@ -1,0 +1,17 @@
+[Unit]
+Description=Ash WhatsApp Gateway
+After=network-online.target ash-interface.service
+Wants=network-online.target
+ConditionPathExists=/var/lib/raksha/installed
+
+[Service]
+Type=simple
+Environment=PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
+ExecStart=/usr/bin/node /opt/ash-core/gateways/whatsapp-gateway.js
+Restart=on-failure
+User=root
+Group=root
+WorkingDirectory=/opt/ash-core/gateways
+
+[Install]
+WantedBy=multi-user.target

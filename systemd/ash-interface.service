@@ -1,0 +1,33 @@
+[Unit]
+Description=Ash Gateway Interface — Chat + Voice UI (port 8891)
+Documentation=https://github.com/PasanRS/Raksha-OS
+After=network.target raksha-harness.service raksha-cognitive.service
+Wants=raksha-harness.service raksha-cognitive.service
+
+[Service]
+Type=simple
+User=raksha
+Group=raksha
+WorkingDirectory=/opt/ash-core/interface
+
+# Environment
+Environment=ASH_HOME=/var/lib/ash
+Environment=HARNESS_URL=http://127.0.0.1:8890
+Environment=LLAMA_URL=http://127.0.0.1:8080/v1/chat/completions
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-/var/lib/ash/identity/.env
+
+ExecStart=/opt/ash-core/voice/venv/bin/python /opt/ash-core/interface/server.py
+Restart=always
+RestartSec=8
+
+# Logging
+StandardOutput=append:/var/lib/ash/logs/interface.log
+StandardError=append:/var/lib/ash/logs/interface.log
+
+# Security
+NoNewPrivileges=true
+PrivateTmp=false
+
+[Install]
+WantedBy=multi-user.target

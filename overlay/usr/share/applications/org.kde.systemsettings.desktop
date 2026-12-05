@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Raksha System Settings
+GenericName=Raksha OS Configuration
+Comment=Configure Raksha OS
+Exec=systemsettings %U
+Icon=preferences-system
+Terminal=false
+Categories=Settings;Qt;KDE;
+StartupNotify=true
+StartupWMClass=systemsettings

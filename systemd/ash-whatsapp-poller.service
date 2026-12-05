@@ -1,0 +1,16 @@
+[Unit]
+Description=Ash WhatsApp Poller
+After=ash-whatsapp-bridge.service ash-interface.service
+ConditionPathExists=/var/lib/raksha/installed
+
+[Service]
+Type=simple
+User=raksha
+Group=raksha
+WorkingDirectory=/opt/ash-core/gateways
+ExecStart=/usr/bin/python3 /opt/ash-core/gateways/ash-whatsapp-poller.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,17 @@
+[Unit]
+Description=Raksha Sentry Security Watchdog
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/lib/raksha/sentry/watchdog.sh
+Restart=on-failure
+RestartSec=10
+SyslogIdentifier=sentry-watchdog
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/sentry/.baseline /var/log
+
+[Install]
+WantedBy=multi-user.target

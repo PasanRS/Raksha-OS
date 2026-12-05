@@ -1,0 +1,30 @@
+[Unit]
+Description=Ash Native Authority Executor
+After=network.target raksha-harness.service
+Wants=raksha-harness.service
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/opt/ash-core/harness
+Environment=HARNESS_URL=http://127.0.0.1:8890
+Environment=ASH_NATIVE_HOST=127.0.0.1
+Environment=ASH_NATIVE_PORT=8892
+Environment=ASH_AUTHORITY_TOKEN_FILE=/var/lib/ash/harness/authority.token
+Environment=ASH_NATIVE_MANIFEST=/etc/raksha/native-capabilities.json
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 /opt/ash-core/harness/native_executor.py
+Restart=always
+RestartSec=5
+StandardOutput=append:/var/lib/ash/logs/native-executor.log
+StandardError=append:/var/lib/ash/logs/native-executor.log
+
+# This service is intentionally root-capable: it is Ash's authenticated native
+# authority broker. Do not add command/path allowlists or systemd sandboxing
+# that removes the action surface defined by /etc/raksha/config.yaml.
+NoNewPrivileges=false
+PrivateTmp=false
+
+[Install]
+WantedBy=multi-user.target

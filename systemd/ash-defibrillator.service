@@ -1,0 +1,14 @@
+[Unit]
+Description=Ash Defibrillator (Autonomic Reflex)
+After=network.target raksha-cognitive.service
+Wants=raksha-cognitive.service
+
+[Service]
+ExecStart=/bin/bash /opt/ash-core/reflexes/defibrillator.sh
+Restart=always
+RestartSec=5
+User=root
+Group=root
+
+[Install]
+WantedBy=multi-user.target

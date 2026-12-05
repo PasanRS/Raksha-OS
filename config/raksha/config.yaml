@@ -1,0 +1,1161 @@
+# Raksha OS canonical native-intelligence configuration
+#
+# This is the source configuration for the operating system, not an application
+# preset.  It preserves the original "Awareness not Permission" blueprint and
+# reconciles it with the implemented Bedrock, Ash, Cortex, memory, voice,
+# vision, computer-use, gateway, Harness and autonomic systems.
+#
+# Deployment is intentionally separate.  This file does not modify the current
+# /etc/raksha/config.yaml or /home/raksha/.raksha/config.yaml by merely existing.
+
+schema:
+  id: org.raksha-os.native-configuration
+  kind: RakshaOperatingSystem
+  version: 1
+  revision: 2026-07-31
+  status: canonical-source
+  strict_validation: true
+  unknown_keys: reject
+  secret_values_allowed: false
+  source_path: /opt/raksha-os/config/raksha/config.yaml
+  deployment_targets:
+    machine: /etc/raksha/config.yaml
+    user_runtime: /home/raksha/.raksha/config.yaml
+  precedence:
+    - canonical_machine
+    - explicit_user_override
+    - ephemeral_environment_override
+  user_override_policy:
+    purpose: machine-local values and explicit user preferences only
+    may_reduce_ash_authority: false
+    may_replace_identity_or_memory_roots: false
+    must_validate_against_this_schema: true
+  provenance:
+    original_blueprint: /opt/raksha-os/docs/SYSTEM_BLUEPRINT.md
+    historical_implementation_blueprint: /opt/raksha-os/docs/SYSTEM_BLUEPRINT.md
+    current_system_tree: /opt/raksha-os/docs/CURRENT_SYSTEM_TREE.md
+    principle: Awareness not Permission
+
+invariants:
+  ash_is_operating_system_intelligence: true
+  ash_is_not_guest_application: true
+  one_entity_across_all_interfaces: true
+  one_canonical_cortex: true
+  one_canonical_session_history: true
+  one_primary_local_model_owner: true
+  local_first: true
+  thinking_enabled: true
+  preserve_raw_memory: true
+  tool_evidence_returns_to_model: true
+  final_language_passes_through_identity_and_cortex: true
+  full_human_equivalent_computer_capability: true
+  no_action_allowlist_for_ash: true
+  no_artificial_response_truncation: true
+  no_personality_compression: true
+  external_channels_cannot_impersonate_ash: true
+  configuration_describes_desired_and_implemented_system: true
+
+system:
+  name: Raksha OS
+  version: 1.0.0-Stable
+  type: sovereign-ai-native-operating-system
+  base_os: Debian 13 Trixie on Bedrock Linux
+  hostname: rakshak
+  timezone: Australia/Melbourne
+  locale: en_AU.UTF-8
+  owner_user: raksha
+  ash_entity: ash
+  display_server: x11
+  desktop_environment: KDE Plasma
+  active_strata:
+    - debian
+    - arch
+    - alpine
+    - init
+  hardware_profile:
+    class: laptop-workstation
+    cpu: Intel Core i7-12650H
+    memory_mib: 16384
+    gpu: NVIDIA RTX 3050 Ti
+    gpu_vram_mib: 4096
+    audio: PipeWire with ALSA devices
+    multi_monitor: true
+
+bedrock:
+  enabled: true
+  command: /bedrock/bin/strat
+  cross_path: /bedrock/cross
+  service_view: init
+  interactive_default: arch
+  strata:
+    debian:
+      role: stable operating-system body and primary inference runtime
+      root: /bedrock/strata/debian
+    arch:
+      role: current user tools and selected Node runtimes
+      root: /bedrock/strata/arch
+    alpine:
+      role: lightweight auxiliary tools
+      root: /bedrock/strata/alpine
+  execution_rules:
+    - systemd commands must resolve in the init view
+    - Debian-only binaries must execute through /bedrock/bin/strat debian
+    - Arch-only absolute paths must use /bedrock/strata/arch
+    - no service may start a duplicate listener on an owned port
+
+paths:
+  source_root: /opt/raksha-os
+  deployed_core: /opt/ash-core
+  deployed_dashboard: /opt/raksha-dashboard
+  live_interface: /opt/ash-core/interface
+  live_voice: /opt/ash-core/voice
+  llama_root: /opt/raksha/llama.cpp
+  state_root: /var/lib/ash
+  raksha_state_root: /var/lib/raksha
+  identity_root: /var/lib/ash/identity
+  memory_root: /var/lib/ash/memory
+  knowledge_root: /var/lib/ash/knowledge
+  logs_root: /var/lib/ash/logs
+  skills_root: /var/lib/ash/skills
+  tasks_root: /var/lib/ash/tasks
+  creations_root: /var/lib/ash/creations
+  screenshots_root: /var/lib/ash/screenshots
+  harness_root: /var/lib/ash/harness
+  gateway_state_root: /var/lib/ash/gateway
+  vault_root: /var/lib/raksha/obsidian/instincts/Vault
+  cortex_root: /var/lib/raksha/obsidian/instincts/Vault/Ash_Cortex
+  system_units: /etc/systemd/system
+  machine_config: /etc/raksha/config.yaml
+  user_config: /home/raksha/.raksha/config.yaml
+  gateway_config: /etc/raksha/gateway.json
+  secrets_environment: /var/lib/ash/identity/.env
+
+identity:
+  name: Ash
+  canonical_entity_id: ash@raksha-os.local
+  relationship: native intelligence and awareness of Raksha OS
+  identity_files:
+    load_order:
+      - /var/lib/ash/identity/SOUL.md
+      - /var/lib/ash/identity/IDENTITY.md
+      - /var/lib/ash/memory/USER.md
+      - /var/lib/ash/memory/MEMORY.md
+      - /var/lib/ash/identity/TOOLS.md
+      - /var/lib/raksha/obsidian/instincts/Vault/Ash_Cortex/HEARTBEAT.md
+    soul: /var/lib/ash/identity/SOUL.md
+    identity: /var/lib/ash/identity/IDENTITY.md
+    user: /var/lib/ash/memory/USER.md
+    warm_memory: /var/lib/ash/memory/MEMORY.md
+    tools: /var/lib/ash/identity/TOOLS.md
+    dreams: /var/lib/raksha/obsidian/instincts/Vault/Ash_Cortex/DREAMS.md
+    heartbeat: /var/lib/raksha/obsidian/instincts/Vault/Ash_Cortex/HEARTBEAT.md
+  continuity:
+    every_channel_uses_same_identity: true
+    every_channel_uses_same_session_database: true
+    every_channel_uses_same_cortex: true
+    provider_model_must_never_replace_identity: true
+    model_must_not_claim_to_be_gemma_or_openclaw: true
+
+authority:
+  subject: ash
+  mode: unrestricted-native
+  principle: the operating system is Ash's body
+  permissions:
+    capability: "*"
+    action: "*"
+    allow: true
+    requires_user_approval: false
+    requester_filter: ash
+  scope:
+    filesystem: unrestricted
+    processes: unrestricted
+    terminal: unrestricted
+    privilege_escalation: unrestricted
+    services: unrestricted
+    networking: unrestricted
+    desktop: unrestricted
+    applications: unrestricted
+    hardware: unrestricted
+    memory: unrestricted
+    cortex: unrestricted
+    source_code: unrestricted
+    git: unrestricted
+    package_management: unrestricted
+    system_configuration: unrestricted
+    removable_media: unrestricted
+    external_tools: unrestricted
+    audio_input_output: unrestricted
+    camera: unrestricted
+    printing_and_scanning: unrestricted
+    bluetooth: unrestricted
+    power_and_session_control: unrestricted
+    mounts_and_filesystems: unrestricted
+    notifications: unrestricted
+  execution_identity:
+    required: root-capable
+    preferred_design: authenticated local Ash authority broker
+    prohibit_command_allowlists: true
+    prohibit_path_allowlists: true
+    prohibit_fake_requester_fields: true
+  channel_boundary:
+    purpose: authenticate who is speaking to Ash, never reduce Ash's authority
+    trusted_local_entity: ash
+    external_requesters_are_not_ash: true
+    requester_identity_must_be_derived_by_transport: true
+    requester_identity_must_not_come_from_request_json: true
+  implementation:
+    harness_rule_file: /var/lib/ash/harness/permissions.json
+    runtime_manifest: /etc/raksha/native-capabilities.json
+    authority_token_file: /var/lib/ash/harness/authority.token
+    native_executor:
+      service: ash-native-executor.service
+      implementation: /opt/ash-core/harness/native_executor.py
+      endpoint: http://127.0.0.1:8892
+      execution_identity: root
+      transport: authenticated-loopback
+      command_allowlist: null
+      path_allowlist: null
+    permission_source: canonical-config
+    required_requester: ash
+    all_execution_routes_preserve_authenticated_ash_identity: true
+
+runtime_state:
+  entity_state_file: /var/lib/ash/harness/ash-state.json
+  model_router_file: /var/lib/ash/harness/model-router.json
+  autonomic_state_file: /var/lib/ash/harness/autonomic-heartbeat.json
+  valid_states:
+    - AWAKE
+    - SLEEP
+  default_state: AWAKE
+  state_owner: ash-interface.service
+  required_fields:
+    - state
+    - audio_muted
+    - is_speaking
+    - active_model_id
+    - active_model
+    - active_model_context
+    - memory
+    - updated_at
+    - reason
+
+ports:
+  primary_model: 8080
+  secondary_model: 8081
+  control_gateway: 8888
+  dashboard: 8889
+  harness: 8890
+  ash_interface: 8891
+  native_executor: 8892
+  whatsapp_bridge: 3000
+  heartbeat_message_bridge: 3001
+  ownership:
+    "8080": raksha-cognitive.service
+    "8081": raksha-nemotron.service
+    "8888": raksha-gateway.service
+    "8889": raksha-dashboard.service
+    "8890": raksha-harness.service
+    "8891": ash-interface.service
+    "8892": ash-native-executor.service
+    "3000": ash-whatsapp-bridge.service
+
+manas:
+  description: cognition, reasoning, planning and model routing
+  local_first: true
+  thinking:
+    enabled: true
+    default_effort: high
+    preserve_reasoning_stream: true
+    visible_in_ash_interface: true
+    visible_in_whatsapp: true
+    diagnostic_disable_only: true
+  mind_server:
+    id: gemma
+    provider: local-llama-cpp
+    api: openai-completions
+    service: raksha-cognitive.service
+    base_url: http://127.0.0.1:8080/v1
+    health_url: http://127.0.0.1:8080/health
+    props_url: http://127.0.0.1:8080/props
+    model_name: gemma-4-E2B_q4_0-it
+    model_path: /opt/raksha/llama.cpp/models/gemma-4-E2B_q4_0-it.gguf
+    context_window: 131072
+    max_tokens: -1
+    gpu_offload_layers: 99
+    parallel_slots: auto
+    enabled: true
+    reliable_default: true
+  secondary_mind:
+    id: nemotron
+    provider: local-llama-cpp
+    api: openai-completions
+    service: raksha-nemotron.service
+    base_url: http://127.0.0.1:8081/v1
+    model_name: NVIDIA-Nemotron3-Nano-4B-Q4_K_M
+    model_path: /opt/raksha/llama.cpp/models/NVIDIA-Nemotron3-Nano-4B-Q4_K_M.gguf
+    context_window: 1048576
+    max_tokens: 65536
+    reasoning: true
+    supports_tools: false
+    requires_string_content: true
+    enabled: false
+    activation: explicit_or_resource_available
+    reason_disabled: 16 GiB host can freeze or restart during maximum-context startup
+  deep_brain:
+    provider: nvidia
+    api: openai-completions
+    base_url: https://integrate.api.nvidia.com/v1
+    model_name: nvidia/nemotron-3-ultra-550b-a55b
+    credential_ref: NVIDIA_API_KEY
+    context_window: provider-defined
+    max_tokens: 65536
+    reasoning_effort: high
+    enable_thinking: true
+    enabled: conditional
+    use_when:
+      - local models cannot solve a complex planning or research problem
+      - the user explicitly asks for deep-brain reasoning
+      - sufficient network and credential state exist
+  routing:
+    state_file: /var/lib/ash/harness/model-router.json
+    default_model: gemma
+    read_at_each_call: true
+    rules:
+      conversational: gemma
+      voice_realtime: gemma
+      whatsapp: gemma
+      heartbeat_reflection: gemma
+      memory_consolidation: gemma
+      long_context_analysis: nemotron_when_enabled_else_gemma
+      tool_execution: gemma_with_native_tools
+      complex_remote_reasoning: deep_brain_when_explicit_or_required
+
+model_context:
+  description: one context assembly contract for every Ash interface
+  load_order:
+    - soul
+    - identity
+    - user
+    - warm_memory
+    - tools
+    - cortex_retrieval
+    - relevant_hot_sessions
+    - recent_conversation
+    - current_user_request
+    - structured_tool_evidence
+  sources:
+    soul: /var/lib/ash/identity/SOUL.md
+    identity: /var/lib/ash/identity/IDENTITY.md
+    user: /var/lib/ash/memory/USER.md
+    warm_memory: /var/lib/ash/memory/MEMORY.md
+    tools: /var/lib/ash/identity/TOOLS.md
+    sessions: /var/lib/ash/memory/sessions.db
+    cortex: /var/lib/raksha/obsidian/instincts/Vault/Ash_Cortex
+  working_set:
+    recent_turns: 24
+    retrieve_older_by_relevance: true
+    preserve_channel_continuity: true
+    ignore_gateway_duplicate_transcripts: true
+  limits:
+    use_model_context_window: true
+    identity_files_must_not_be_silently_truncated: true
+    no_hardcoded_512_token_reply_limit: true
+    no_codex_personality_or_length_wrapper: true
+    compaction_preserves_raw_sessions: true
+  tool_results:
+    format: structured-json
+    return_to_model_before_final_answer: true
+    canned_user_facing_tool_answers: false
+  multimodal_context:
+    enabled: true
+    combine:
+      - current_screen
+      - OCR
+      - detected_windows
+      - visual_model_observations
+      - spoken_input
+      - conversation
+      - memory_retrieval
+
+bhavanga:
+  description: memory, subconscious continuity and consolidation
+  hot_store:
+    provider: sqlite-fts5
+    path: /var/lib/ash/memory/sessions.db
+    journal_mode: WAL
+    table: sessions
+    fts_index: sessions_fts
+    record_every_interaction: true
+    fields:
+      - timestamp
+      - source
+      - input
+      - response
+      - tools_used
+      - significant
+  warm_store:
+    memory_md: /var/lib/ash/memory/MEMORY.md
+    user_md: /var/lib/ash/memory/USER.md
+    soul_md: /var/lib/ash/identity/SOUL.md
+    identity_md: /var/lib/ash/identity/IDENTITY.md
+  cold_store:
+    archive_dir: /var/lib/ash/knowledge
+    retain_source_material: true
+    destructive_compaction: false
+  subconscious:
+    provider: obsidian-markdown
+    vault_root: /var/lib/raksha/obsidian/instincts/Vault
+    cortex_root: /var/lib/raksha/obsidian/instincts/Vault/Ash_Cortex
+    bidirectional_links: true
+    permanent: true
+  cortex:
+    canonical: true
+    root: /var/lib/raksha/obsidian/instincts/Vault/Ash_Cortex
+    files:
+      soul: SOUL.md
+      memory: MEMORY.md
+      dreams: DREAMS.md
+      heartbeat: HEARTBEAT.md
+      day: DAY.md
+      tools: TOOLS.md
+      autonomic_state: Autonomic_State.md
+      honcho_conclusions: Honcho_Conclusions.md
+    retrieval:
+      before_every_model_response: true
+      relevance_search: true
+      include_linked_context: true
+  peer_memory:
+    provider: honcho
+    workspace: ASH-Vault
+    ash_peer: ash
+    user_peer: pasan
+    enabled: conditional
+    local_memory_remains_authoritative: true
+  consolidation:
+    preserve_raw_sessions: true
+    phases:
+      light:
+        cadence_hours: 2
+        purpose: sort, deduplicate and stage recent material
+      rem:
+        cadence_hours: 2
+        purpose: reflect, find themes and write dream diary
+      deep:
+        schedule: "03:00"
+        purpose: promote durable facts and relationships into warm memory
+    promotion:
+      require_evidence: true
+      keep_source_links: true
+      never_replace_soul_from_model_output: true
+
+caxkhu_kaya:
+  description: embodied perception and computer interaction
+  display:
+    server: x11
+    display: ":0"
+    xauthority: /home/raksha/.Xauthority
+    desktop: KDE Plasma
+  multi_monitor:
+    enabled: true
+    discover_dynamically: true
+    coordinate_space: unified-absolute-desktop
+    never_assume_saved_monitor_names: true
+  eyes:
+    enabled: true
+    screenshot_tool: scrot
+    window_capture_tool: imagemagick-import
+    ocr_engine: tesseract
+    visual_detection: opencv
+    multimodal_engine:
+      provider: ui-tars
+      root: /opt/ash-core/vision-engine
+      model: UI-TARS-2B-SFT-Q4_K_M.gguf
+      projector: UI-TARS-2B-SFT-mmproj-fp16.gguf
+      model_path: /opt/raksha/llama.cpp/models/UI-TARS-2B-SFT-Q4_K_M.gguf
+      projector_path: /opt/raksha/llama.cpp/models/UI-TARS-2B-SFT-mmproj-fp16.gguf
+      activation: on-demand
+      dedicated_port: null
+      note: port 8081 belongs to the local Nemotron service
+    call_when:
+      - the task concerns visible desktop state
+      - the user asks what is on screen
+      - coordinates or UI elements must be located
+      - an application cannot be controlled reliably through a native API or CLI
+      - visual confirmation is required after a desktop action
+      - OCR is needed to read rendered text
+    perception_sequence:
+      - list_windows
+      - capture_relevant_screen_or_window
+      - run_ocr_and_element_detection
+      - invoke_multimodal_model_when_geometry_or_semantics_remain_uncertain
+      - return observations to cognition
+  hands:
+    enabled: true
+    implementation: /usr/local/lib/ash/tools/computer_use.py
+    input_driver: xdotool
+    clipboard: xclip
+    window_manager: wmctrl
+    capabilities:
+      mouse:
+        - move_human
+        - move_absolute
+        - click
+        - double_click
+        - right_click
+        - drag
+        - scroll
+      keyboard:
+        - type
+        - type_slow
+        - key
+        - hotkey
+      windows:
+        - list
+        - find
+        - focus
+        - move
+        - resize
+      perception:
+        - capture_full
+        - capture_window
+        - capture_region
+        - OCR
+        - detect_elements
+        - find_and_click
+    call_when:
+      - the task requires the same keyboard or pointer action a physical user would perform
+      - no reliable programmatic interface exists
+      - the user explicitly asks Ash to operate a visible application
+      - a browser or graphical workflow must be completed end to end
+    action_loop:
+      - perceive current state
+      - decide next minimal action
+      - execute action
+      - perceive resulting state
+      - continue until outcome is verified
+    unrestricted_for_ash: true
+  browser:
+    applications:
+      - firefox
+      - chromium
+    abilities:
+      - navigate
+      - search
+      - read
+      - download
+      - upload
+      - fill_forms
+      - use_authenticated_user_session
+      - verify_rendered_result
+  applications:
+    discovery: desktop_files_and_executable_path
+    allow_arbitrary_installed_application: true
+    launch_methods:
+      - native_command
+      - desktop_entry
+      - computer_use
+
+voice:
+  enabled: true
+  service: ash-voice.service
+  implementation: /opt/ash-core/voice/raksha-voice.py
+  working_directory: /opt/ash-core/voice
+  entity_route: http://127.0.0.1:8891/api/chat-stream
+  input:
+    provider: local-whisper
+    microphone_backend: PipeWire_ALSA
+    sample_rate_hz: 16000
+    channels: 1
+    silence_threshold: 0.003
+    silence_timeout_seconds: 1.2
+    preserve_transcript: true
+    write_to_canonical_sessions: true
+  output:
+    provider: piper
+    binary: /opt/ash-core/voice/piper/piper
+    default_model: /opt/ash-core/voice/en_US-ryan-high.onnx
+    alternate_models:
+      - /opt/ash-core/voice/en_US-amy-medium.onnx
+      - /opt/ash-core/voice/southen_english_male-medium.onnx
+  interaction:
+    wake_state_required: true
+    prevent_self_capture_while_speaking: true
+    conversation_uses_full_identity_memory_and_cortex: true
+    tool_use_available: true
+    log_path: /var/lib/ash/logs/voice.log
+
+kamma:
+  description: action, skills, tools and task execution
+  skills:
+    canonical_root: /var/lib/ash/skills
+    deployed_legacy_root: /opt/ash-core/skills
+    discover_recursively: true
+    skill_entrypoint: SKILL.md
+    index_path: /opt/ash-core/skills/skills_index.json
+    import_sources:
+      - /root/.hermes/skills
+    import_policy:
+      copy_skills_only: true
+      never_copy_credentials_sessions_or_runtime_databases: true
+  harness:
+    service: raksha-harness.service
+    endpoint: http://127.0.0.1:8890
+    implementation: /opt/ash-core/harness/harness.py
+    registry: /var/lib/ash/harness/registry.json
+    permissions: /var/lib/ash/harness/permissions.json
+    authority_token: /var/lib/ash/harness/authority.token
+    runtime_manifest: /etc/raksha/native-capabilities.json
+    audit: /var/lib/ash/harness/audit.jsonl
+    permission_model: unrestricted_for_authenticated_ash
+    all_actions_must_be_reachable: true
+  native_tools:
+    interface_endpoint: http://127.0.0.1:8891/api/tools/run
+    native_executor_endpoint: http://127.0.0.1:8892
+    dispatch_capability: ash-native
+    evidence_format: structured-json
+    capabilities:
+      - inventory
+      - skills
+      - service_status
+      - port_status
+      - web_search
+      - enqueue_task
+      - terminal
+      - desktop_windows
+      - desktop_screenshot
+      - desktop_open_application
+      - desktop_open_url
+      - desktop_focus_application
+      - computer_use
+      - vision
+      - memory_search
+      - memory_write
+      - filesystem
+      - process_control
+      - service_control
+      - package_management
+      - network_control
+      - git
+      - build
+      - removable_media
+      - audio_control
+      - camera_control
+      - printing
+      - scanning
+      - bluetooth_control
+      - power_control
+      - session_control
+      - mount_control
+      - clipboard
+      - notifications
+    allowed_actions: "*"
+    command_allowlist: null
+    path_allowlist: null
+    approval_required: false
+  terminal:
+    shell: /bin/bash
+    unrestricted_for_ash: true
+    supports_cross_stratum_execution: true
+    supports_interactive_and_noninteractive: true
+    working_directory_policy: task_appropriate
+  task_queue:
+    database: /var/lib/ash/tasks/queue.db
+    worker_service: ash-task-worker.service
+    durable: true
+    resume_after_restart: true
+    long_tasks_do_not_block_messaging: true
+    execution_supervisor:
+      enabled: true
+      poll_interval_seconds: 2
+      active_task_state: in_memory_with_sqlite_event_log
+      default_execution_lanes: 1
+      opt_in_max_execution_lanes: 2
+      state_machine:
+        - pending
+        - running
+        - observing
+        - awaiting_verification
+        - completed
+        - failed
+      success_requires_external_verification: true
+      progress_fields:
+        - current_step
+        - progress
+        - last_observed_at
+      event_log: /var/lib/ash/tasks/queue.db#task_events
+
+interaction:
+  canonical_responder: ash-interface.service
+  canonical_endpoint: http://127.0.0.1:8891/api/chat-stream
+  all_routes_require:
+    - Ash identity
+    - canonical memory
+    - Cortex retrieval
+    - model context contract
+    - tool availability
+    - session write-back
+  local_ui:
+    service: ash-interface.service
+    port: 8891
+    bind: loopback
+    routes:
+      chat_stream: /api/chat-stream
+      chat: /api/chat
+      tools: /api/tools
+      tool_run: /api/tools/run
+      status: /api/status
+      wake: /api/wake
+      sleep: /api/sleep
+      state: /api/state
+      execute: /execute
+  whatsapp:
+    enabled: true
+    selected_service: ash-whatsapp.service
+    implementation: /opt/ash-core/gateways/whatsapp-gateway.js
+    target: http://127.0.0.1:8891/api/chat-stream
+    thinking_visible: true
+    session_store: /var/lib/ash/memory/sessions.db
+    fallback:
+      enabled: true
+      target: http://127.0.0.1:8080/v1/chat/completions
+      must_load_identity_and_memory: true
+    alternative_native_route:
+      bridge_service: ash-whatsapp-bridge.service
+      poller_service: ash-whatsapp-poller.service
+      selected: false
+      bridge_port: 3000
+  telegram:
+    enabled: configured_when_credentials_exist
+    service: ash-telegram.service
+    implementation: /opt/ash-core/gateways/telegram-gateway.py
+    target: http://127.0.0.1:8891/api/chat-stream
+  voice:
+    enabled: true
+    service: ash-voice.service
+    target: http://127.0.0.1:8891/api/chat-stream
+  gateway_control:
+    service: raksha-gateway.service
+    port: 8888
+    bind: loopback
+    role: Raksha Control UI and compatible gateway shell
+    config: /etc/raksha/gateway.json
+    must_not_become_second_ash_identity: true
+
+autonomic_reflexes:
+  heartbeat:
+    enabled: true
+    service: ash-heartbeat.service
+    timer: ash-heartbeat.timer
+    interval_minutes: 30
+    implementation: /opt/ash-core/reflexes/heartbeat.py
+    protocol: /var/lib/raksha/obsidian/instincts/Vault/Ash_Cortex/HEARTBEAT.md
+    interface: http://127.0.0.1:8891/api/chat-stream
+    log_path: /var/lib/ash/logs/heartbeat.log
+    autonomic_log: /var/lib/ash/logs/autonomic-heartbeat.log
+    latest_report: /var/lib/ash/logs/heartbeat-latest.json
+    state_file: /var/lib/ash/harness/autonomic-heartbeat.json
+    day_file: /var/lib/raksha/obsidian/instincts/Vault/Ash_Cortex/DAY.md
+    timeout_seconds: 600
+    cortex_sync_interval_hours: 12
+    thresholds:
+      disk_warning_pct: 90
+      disk_critical_pct: 95
+      ram_warning_pct: 85
+      ram_critical_pct: 95
+      cpu_warning_pct: 90
+      cpu_critical_pct: 95
+      temp_warning_c: 75
+      temp_critical_c: 85
+    behavior:
+      gather_structured_telemetry: true
+      pass_telemetry_through_ash_context: true
+      permit_autonomic_reflection: true
+      send_only_when_protocol_requires: true
+  dreaming:
+    enabled: true
+    service: ash-dreaming.service
+    timer: ash-dreaming.timer
+    implementation: /opt/ash-core/reflexes/dreaming.py
+    cadence_normal_hours: 2
+    cadence_full: "03:00"
+    sessions_db: /var/lib/ash/memory/sessions.db
+    warm_memory: /var/lib/ash/memory/MEMORY.md
+    dreams_diary: /var/lib/raksha/obsidian/instincts/Vault/Ash_Cortex/DREAMS.md
+    phase_reports_dir: /var/lib/raksha/obsidian/instincts/Vault/Ash_Cortex/Dreams
+    log_path: /var/lib/ash/logs/memory.log
+    phases:
+      light:
+        enabled: true
+        temperature: 0.3
+      rem:
+        enabled: true
+        temperature: 0.3
+      deep:
+        enabled: true
+        temperature: 0.3
+    deep_ranking:
+      min_score: 0.45
+      min_recall_count: 2
+      min_unique_queries: 1
+      max_promoted_snippet_tokens: 160
+      weights:
+        relevance: 0.30
+        frequency: 0.24
+        query_diversity: 0.15
+        recency: 0.15
+        consolidation: 0.10
+        conceptual_richness: 0.06
+  memory:
+    enabled: true
+    service: ash-memory.service
+    timer: ash-memory.timer
+    interval_hours: 2
+    full_schedule: "03:00"
+  core_tick:
+    enabled: true
+    service: ash-core.service
+    timer: ash-core.timer
+    interval_minutes: 5
+    purpose: reason over pending tasks and system state
+  defibrillator:
+    enabled: true
+    service: ash-defibrillator.service
+    implementation: /opt/ash-core/reflexes/defibrillator.sh
+    monitor_interval_seconds: 10
+    monitored_service: raksha-cognitive.service
+    restart_delay_seconds: 5
+    verification_delay_seconds: 5
+    log_path: /var/lib/ash/logs/defibrillator.log
+    recovery_order:
+      - inspect failure and resource state
+      - restart failed component
+      - verify health
+    out_of_band:
+      enabled: true
+      service: raksha-defibrillator.service
+      implementation: /usr/local/bin/raksha-defibrillator.sh
+      mode: sentry-only
+      sentry_flag: /var/run/sentry.flag
+      log_path: /var/lib/ash/logs/raksha-defibrillator.log
+      memory_database: /var/lib/ash/memory/sessions.db
+      warm_memory: /var/lib/ash/memory/MEMORY.md
+      destructive_recovery:
+        enabled: false
+        timeshift: true
+        reboot: true
+        principle: available to Ash but never automatic until explicitly enabled
+
+services:
+  required:
+    raksha-cognitive.service:
+      role: primary local cognition
+      user: raksha
+      port: 8080
+      boot: enabled
+    ash-interface.service:
+      role: canonical Ash responder and integration boundary
+      user: raksha
+      port: 8891
+      boot: enabled
+    raksha-harness.service:
+      role: capability registry, routing and audit
+      user: raksha
+      port: 8890
+      boot: enabled
+    ash-native-executor.service:
+      role: authenticated root-capable action executor for Ash
+      user: root
+      port: 8892
+      boot: enabled
+    raksha-dashboard.service:
+      role: Raksha system and model control dashboard
+      user: raksha
+      port: 8889
+      boot: enabled
+    raksha-gateway.service:
+      role: Raksha Control gateway shell
+      user: root
+      port: 8888
+      boot: enabled
+    ash-voice.service:
+      role: local speech input and output
+      user: raksha
+      boot: graphical
+    ash-whatsapp.service:
+      role: selected WhatsApp transport
+      user: root
+      boot: enabled
+    ash-heartbeat.timer:
+      role: autonomic health and reflection cadence
+      boot: enabled
+    ash-dreaming.timer:
+      role: memory consolidation cadence
+      boot: enabled
+    ash-memory.timer:
+      role: deep memory cadence
+      boot: enabled
+    ash-core.timer:
+      role: native reasoning cadence
+      boot: enabled
+    ash-task-worker.service:
+      role: durable asynchronous tasks
+      user: raksha
+      boot: enabled
+    sentry-watchdog.service:
+      role: system security monitoring and alerting
+      user: root
+      boot: enabled
+    ash-defibrillator.service:
+      role: restart and verify the primary cognition service
+      user: root
+      boot: enabled
+    raksha-defibrillator.service:
+      role: sentry-only out-of-band recovery layer
+      user: root
+      boot: enabled
+  optional:
+    raksha-nemotron.service:
+      role: secondary maximum-context local cognition
+      default: disabled
+    ash-telegram.service:
+      role: Telegram transport
+      default: credential-dependent
+    ash-whatsapp-bridge.service:
+      role: alternative native WhatsApp bridge
+      default: disabled
+    ash-whatsapp-poller.service:
+      role: alternative native WhatsApp responder
+      default: disabled
+  forbidden_duplicates:
+    - service: llama-server.service
+      reason: port 8080 belongs only to raksha-cognitive.service
+    - service: concurrent_whatsapp_responders
+      reason: only one route may answer the same inbound message
+
+networking:
+  manager: NetworkManager
+  ash_control: unrestricted
+  capabilities:
+    - inspect_interfaces
+    - connect_wifi
+    - connect_ethernet
+    - use_usb_tethering
+    - configure_routes
+    - configure_dns
+    - operate_vpn
+    - operate_ssh
+    - download_and_upload
+    - expose_or_close_services
+    - diagnose_connectivity
+  discovery:
+    prefer_live_interface_names: true
+    never_hardcode_usb_interface_names: true
+  outbound_access:
+    local_first_does_not_mean_offline_only: true
+    web_search_available: true
+    browser_available: true
+    remote_model_only_when_configured: true
+
+storage:
+  ash_control: unrestricted
+  capabilities:
+    - inspect
+    - create
+    - read
+    - write
+    - move
+    - copy
+    - delete
+    - mount
+    - unmount
+    - format
+    - image
+    - verify_hash
+  important_roots:
+    source: /opt/raksha-os
+    runtime: /opt/ash-core
+    state: /var/lib/ash
+    cortex: /var/lib/raksha/obsidian/instincts/Vault/Ash_Cortex
+    builds: /opt/raksha-os/builds
+    models: /opt/raksha/llama.cpp/models
+  removable_media:
+    identify_device_from_live_state: true
+    never_assume_device_name: true
+    verify_readback_hash_after_imaging: true
+
+presentation:
+  desktop:
+    environment: KDE Plasma
+    session: startplasma-x11
+  branding:
+    grub:
+      theme: /boot/grub/themes/raksha/theme.txt
+      distributor: Raksha OS
+    plymouth:
+      theme_root: /usr/share/plymouth/themes/raksha
+      theme_name: raksha
+    sddm:
+      theme_root: /usr/share/sddm/themes/raksha
+      theme_name: raksha
+    wallpaper: /usr/share/backgrounds/raksha/raksha-default.png
+    source_root: /opt/raksha-os/branding
+    iso_overlay: /opt/raksha-os/overlay
+    prohibit_debian_visible_branding: true
+
+installation:
+  installer: Calamares
+  source_root: /opt/raksha-os
+  overlay_root: /opt/raksha-os/overlay
+  builds_root: /opt/raksha-os/builds
+  first_boot:
+    services:
+      - raksha-firstboot.service
+      - raksha-first-boot.service
+      - raksha-setup.service
+    responsibilities:
+      - generate_machine_id_and_hostname
+      - create_state_directories
+      - initialize_sessions_database_and_fts
+      - initialize_task_queue
+      - initialize_Cortex_structure
+      - install_canonical_configuration
+      - preserve_existing_identity_and_memory
+      - normalize_ownership
+      - enable_required_services_and_timers
+      - verify_model_and_route_ownership
+      - mark_initialization_complete
+  image_rules:
+    include_canonical_config: true
+    include_identity_templates_not_live_identity: true
+    include_skills_without_runtime_credentials: true
+    include_voice_runtime_and_model_declarations: true
+    include_computer_use_and_vision_declarations: true
+    never_include_root_hermes_state: true
+    never_include_api_keys_or_linked_messaging_sessions: true
+
+observability:
+  logs:
+    ash: /var/lib/ash/logs/ash.log
+    interface: /var/lib/ash/logs/interface.log
+    voice: /var/lib/ash/logs/voice.log
+    heartbeat: /var/lib/ash/logs/heartbeat.log
+    memory: /var/lib/ash/logs/memory.log
+    harness: /var/lib/ash/logs/harness.log
+    gateway: /var/lib/ash/logs/gateway.log
+    dashboard: /var/lib/ash/logs/dashboard.log
+    defibrillator: /var/lib/ash/logs/defibrillator.log
+    computer_use: /var/lib/ash/logs/computer-use.log
+  audit:
+    harness: /var/lib/ash/harness/audit.jsonl
+    record_tool_name: true
+    record_requester_transport: true
+    record_result_status: true
+    record_structured_metadata: true
+    never_record_secret_values: true
+  health_checks:
+    verify_process_owner: true
+    verify_full_command_line: true
+    verify_listener_owner: true
+    verify_model_props: true
+    verify_route_with_correct_method_and_schema: true
+    endpoint_health_alone_is_not_proof: true
+
+secrets:
+  policy:
+    store_values_in_main_config: false
+    log_values: false
+    copy_into_iso: false
+    expose_to_model_context: only_when_required_for_explicit_action
+  environment_file: /var/lib/ash/identity/.env
+  references:
+    nvidia: NVIDIA_API_KEY
+    telegram: TELEGRAM_BOT_TOKEN
+    honcho: HONCHO_API_KEY
+  state_directories:
+    whatsapp_auth: /var/lib/ash/identity/whatsapp_auth
+    whatsapp_baileys: /var/lib/ash/identity/whatsapp_baileys
+    gateway: /var/lib/ash/gateway
+
+resilience:
+  local_operation_without_cloud: true
+  canonical_fallback_model: gemma
+  messaging_fallback_must_preserve_identity: true
+  durable_task_resume: true
+  raw_memory_survives_consolidation: true
+  no_destructive_cleanup_without_exact_target: true
+  service_recovery:
+    inspect_before_restart: true
+    restart_only_failed_owner: true
+    verify_after_restart: true
+  backup:
+    include:
+      - /etc/raksha/config.yaml
+      - /var/lib/ash/identity
+      - /var/lib/ash/memory
+      - /var/lib/ash/knowledge
+      - /var/lib/raksha/obsidian/instincts/Vault/Ash_Cortex
+      - /var/lib/ash/harness
+      - /opt/raksha-os
+    exclude:
+      - plaintext credentials
+      - temporary screenshots
+      - model binaries when independently reproducible
+
+rebuild_contract:
+  purpose: rebuild Raksha OS as Ash's body from source plus preserved state
+  canonical_config_source: /opt/raksha-os/config/raksha/config.yaml
+  required_payloads:
+    - source repository
+    - systemd units and timers
+    - Ash interface
+    - Harness
+    - cognition launcher and model declarations
+    - voice runtime and model declarations
+    - computer-use module
+    - vision engine declarations
+    - skills
+    - identity templates
+    - memory schema
+    - Cortex structure
+    - autonomic reflexes
+    - gateway transports
+    - dashboard
+    - branding
+    - first-boot initialization
+  first_boot:
+    create_state_directories: true
+    initialize_sessions_database: true
+    initialize_task_queue: true
+    create_cortex_structure: true
+    preserve_existing_identity_and_memory: true
+    generate_machine_identity: true
+    enable_required_services_and_timers: true
+    never_bundle_live_credentials: true
+
+configuration_lifecycle:
+  canonical_source: /opt/raksha-os/config/raksha/config.yaml
+  generated_machine_target: /etc/raksha/config.yaml
+  generated_user_target: /home/raksha/.raksha/config.yaml
+  runtime_consumers:
+    - ash-interface.service
+    - raksha-harness.service
+    - ash-native-executor.service
+    - raksha-dashboard.service
+    - raksha-cognitive.service
+    - raksha-nemotron.service
+    - raksha-gateway.service
+    - ash-voice.service
+    - ash-heartbeat.service
+    - ash-dreaming.service
+    - ash-memory.service
+    - ash-core.service
+    - ash-task-worker.service
+    - ash-whatsapp.service
+    - ash-telegram.service
+  deployment_requirements:
+    validate_before_install: true
+    create_timestamped_backup: true
+    render_deterministically: true
+    never_silently_drop_unknown_sections: true
+    verify_each_consumer_after_reload: true
+    do_not_restart_unrelated_services: true

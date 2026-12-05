@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to Raksha OS
+Comment=Finish Ash and WhatsApp onboarding
+Exec=/usr/local/bin/raksha-welcome
+Icon=dialog-information
+Terminal=false
+OnlyShowIn=KDE;
+X-KDE-autostart-after=panel

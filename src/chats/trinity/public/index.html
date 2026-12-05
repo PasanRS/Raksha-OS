@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10121a">
+  <title>Raksha Trinity</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="mark" aria-hidden="true">✦</span><h1>Raksha <span>Trinity</span></h1></div>
+    <span class="connection" id="connection">Connecting…</span>
+  </header>
+  <main class="layout">
+    <section class="room" aria-label="Trinity conversation">
+      <header class="room-header">
+        <div><h2>Conversation</h2><p id="phase" role="status">Connecting…</p></div>
+        <a class="quiet" href="/api/export" download>Export messages</a>
+      </header>
+      <div class="timeline" id="timeline" tabindex="0" aria-label="Messages">
+        <button type="button" id="olderBtn" class="quiet older" hidden>Load earlier messages</button>
+        <div id="entries" role="log" aria-live="polite"></div>
+      </div>
+      <form id="composeForm" class="composer">
+        <label class="sr-only" for="messageInput">Your message</label>
+        <textarea id="messageInput" rows="2" maxlength="3000" placeholder="Write to the room, or start with @Ash…"></textarea>
+        <div id="pendingMedia" class="pending" aria-label="Pending attachments" hidden></div>
+        <p id="recordStatus" class="record-status" role="status" hidden></p>
+        <div class="composer-actions">
+          <div class="media-actions">
+            <input id="fileInput" type="file" multiple hidden>
+            <button id="attachBtn" class="quiet" type="button">Attach files</button>
+            <button id="recordBtn" class="quiet" type="button" aria-pressed="false">Record voice</button>
+          </div>
+          <div class="send-actions">
+            <label class="sr-only" for="recipient">Reply from</label>
+            <select id="recipient">
+              <option value="room">To the room</option>
+              <option value="ash">Ask Ash</option>
+              <option value="mystica">Ask Mystica</option>
+              <option value="both">Ask both</option>
+            </select>
+            <button id="sendBtn" class="primary" type="submit">Send</button>
+          </div>
+        </div>
+      </form>
+    </section>
+    <aside class="sidebar" aria-label="Room controls">
+      <section class="panel">
+        <h2>In the room</h2>
+        <ul class="participants">
+          <li class="pasan"><span class="avatar">U</span><div><strong>User</strong><small>You</small></div></li>
+          <li class="ash"><span class="avatar">A</span><div><strong>Ash</strong><small id="ashStatus">Checking connection…</small></div><span id="ashLed" class="led"></span></li>
+          <li class="mystica"><span class="avatar">M</span><div><strong>Mystica</strong><small id="codexStatus">Checking sign-in…</small></div><span id="codexLed" class="led"></span></li>
+        </ul>
+      </section>
+      <section class="panel">
+        <h2>Voice replies</h2>
+        <label class="switch"><input id="voiceReplies" type="checkbox"><span>Speak Ash and Mystica’s replies</span></label>
+        <p>Voice notes sent to a participant get a playable reply. The conversation also keeps the transcript.</p>
+      </section>
+      <section class="panel">
+        <h2>Autonomy</h2>
+        <label for="cadence">Time between turns <output id="cadenceLabel">35s</output></label>
+        <input id="cadence" type="range" min="12" max="180" value="35">
+        <div class="form-row"><label for="first">First speaker</label><select id="first"><option value="ash">Ash</option><option value="mystica">Mystica</option></select></div>
+        <div class="button-row"><button id="startBtn" class="quiet" type="button">Start autonomy</button><button id="pauseBtn" class="quiet" type="button" disabled>Pause</button></div>
+      </section>
+    </aside>
+  </main>
+  <div id="toast" class="toast" role="alert" hidden></div>
+</body>
+</html>

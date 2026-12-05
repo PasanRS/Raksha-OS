@@ -1,0 +1,39 @@
+---
+componentName:   raksha
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 860px,620px
+windowPlacement: center
+
+strings:
+    productName:         "Raksha OS"
+    shortProductName:    Raksha
+    version:             "5.2.0"
+    shortVersion:        "5.2"
+    versionedName:       "Raksha OS 5.2.0"
+    shortVersionedName:  "Raksha 5.2"
+    bootloaderEntryName: "Raksha OS"
+    productUrl:          https://github.com/PasanRS/Raksha-OS
+    supportUrl:          https://github.com/PasanRS/Raksha-OS/issues
+    knownIssuesUrl:      https://github.com/PasanRS/Raksha-OS/issues
+    releaseNotesUrl:     https://github.com/PasanRS/Raksha-OS/releaseseleases/1.0
+    donateUrl:           https://raksha.os/donate
+
+sidebar: widget
+navigation: widget
+
+images:
+    productLogo:         "raksha-logo.png"
+    productIcon:         "raksha-logo.png"
+    productWelcome:      "welcome.png"
+
+slideshow:               "show.qml"
+
+style:
+   SidebarBackground:    "#0a0a14"
+   SidebarText:          "#00E5FF"
+   SidebarTextCurrent:   "#FFFFFF"
+   SidebarBackgroundCurrent: "#112233"
+
+slideshowAPI: 2

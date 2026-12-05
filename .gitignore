@@ -1,0 +1,67 @@
+# Git Ignore for Raksha OS (Public Repository)
+
+# Large model files (download separately or via release assets)
+*.gguf
+*.bin
+*.onnx
+models/*.gguf
+models/*.bin
+
+# Python
+__pycache__/
+*.py[cod]
+.Python
+venv/
+env/
+.venv/
+
+# Node
+node_modules/
+
+# Local secrets & machine-specific configs (never commit)
+.env
+.env.*
+!.env.example
+config/ash/.env
+config/honcho/.env
+config/honcho/honcho.json
+config/suricata/suricata.yaml
+whatsapp_auth/
+whatsapp_baileys/
+.wwebjs_auth/
+.wwebjs_cache/
+
+# Personal identity, memory, and runtime databases
+config/ash/USER.md
+config/ash/MEMORY.md
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+soul/
+obsidian/
+
+# Logs, temporary files, and build outputs
+*.log
+logs/
+LOGS/
+*.tmp
+*.temp
+*.bak
+*.backup
+*.swp
+*.swo
+wget-log*
+builds/
+*.iso
+*.iso.part-*
+*.squashfs
+*.img
+*.zst
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

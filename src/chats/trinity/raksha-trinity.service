@@ -1,0 +1,20 @@
+[Unit]
+Description=Raksha Trinity local multi-agent chat
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Raksha-OS/src/chats/trinity
+ExecStart=/usr/bin/node %h/Raksha-OS/src/chats/trinity/server.mjs
+Restart=on-failure
+RestartSec=8
+NoNewPrivileges=true
+UMask=0077
+Environment=NODE_ENV=production
+StateDirectory=raksha-trinity
+StateDirectoryMode=0700
+Environment=TRINITY_DATA_DIR=%S/raksha-trinity/data
+Environment=TRINITY_WORKSPACE=%S/raksha-trinity/workspace
+
+[Install]
+WantedBy=default.target

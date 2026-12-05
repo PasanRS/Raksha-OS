@@ -1,0 +1,18 @@
+{
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Email": "prs.vid@gmail.com",
+        "Name": "Pasan Rathsara Senanayake"
+      }
+    ],
+    "Category": "",
+    "Description": "Raksha OS desktop experience",
+    "Id": "org.raksha.desktop",
+    "License": "Apache-2.0",
+    "Name": "Raksha OS",
+    "Website": "https://github.com/PasanRS/Raksha-OS"
+  },
+  "Keywords": "Raksha;Desktop;Workspace;Appearance;Look and Feel;"
+}

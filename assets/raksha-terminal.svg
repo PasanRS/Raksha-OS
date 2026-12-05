@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 315" width="1200" height="315" role="img" aria-label="Raksha OS Native Cognitive Runtime &amp; Service Telemetry Terminal">
+  <defs>
+    <linearGradient id="tBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050914"/>
+      <stop offset="100%" stop-color="#0B1221"/>
+    </linearGradient>
+  </defs>
+  <style>
+    @keyframes blink { 0%,49% { opacity: 1; } 50%,100% { opacity: 0; } }
+    @keyframes softPulse { 0%,100% { opacity: 0.75; } 50% { opacity: 1; } }
+    .cur { animation: blink 1s step-end infinite; }
+    .sp { animation: softPulse 2.8s ease-in-out infinite; }
+  </style>
+
+  <rect width="1200" height="315" rx="14" fill="url(#tBg)" stroke="#1E293B" stroke-width="1.5"/>
+  <rect width="1200" height="34" rx="14" fill="#0F172A"/>
+  <rect y="20" width="1200" height="14" fill="#0F172A"/>
+  <circle cx="22" cy="17" r="6" fill="#FF5F56"/>
+  <circle cx="42" cy="17" r="6" fill="#FFBD2E"/>
+  <circle cx="62" cy="17" r="6" fill="#27C93F"/>
+  <text x="600" y="21" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" font-weight="600">
+    raksha@raksha-os:~ — Ash Native Cognitive Layer &amp; Systemd Telemetry
+  </text>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13.6">
+    <text x="24" y="64"><tspan fill="#22C55E">raksha@raksha-os</tspan><tspan fill="#94A3B8">:~$ </tspan><tspan fill="#F8FAFC">ash-status &amp;&amp; systemctl is-active raksha-ash.target sentry-watchdog.service</tspan></text>
+
+    <text x="24" y="94"><tspan fill="#00F5FF">[BODY]     </tspan><tspan fill="#E2E8F0">Raksha OS 5.2.0 (Awakening) • Debian 13 + KDE Plasma • GRUB → 27-Frame Plymouth → SDDM</tspan></text>
+    <text x="24" y="118"><tspan fill="#F59E0B">[MIND]     </tspan><tspan fill="#22C55E">llama.cpp ACTIVE</tspan><tspan fill="#94A3B8"> @ </tspan><tspan fill="#38BDF8">127.0.0.1:8080</tspan><tspan fill="#E2E8F0"> • Model: gemma-4-E2B_q4_0-it.gguf (Local Sovereign Inference)</tspan></text>
+    <text x="24" y="142"><tspan fill="#00F5FF">[NERVOUS]  </tspan><tspan fill="#22C55E">raksha-harness</tspan><tspan fill="#94A3B8"> (:8890) • </tspan><tspan fill="#22C55E">ash-interface</tspan><tspan fill="#94A3B8"> (:8891) • </tspan><tspan fill="#22C55E">trinity-room</tspan><tspan fill="#94A3B8"> • </tspan><tspan fill="#22C55E">dashboard</tspan><tspan fill="#94A3B8"> (loopback)</tspan></text>
+    <text x="24" y="166"><tspan fill="#00F5FF">[MEMORY]   </tspan><tspan fill="#E2E8F0">Hot: SQLite FTS5 (/var/lib/ash/memory/sessions.db) • Warm: MEMORY.md • Cold: Knowledge Vault</tspan></text>
+    <text x="24" y="190"><tspan fill="#A855F7">[REFLEXES] </tspan><tspan fill="#E2E8F0">Heartbeat • Memory Consolidation • 3-Phase Dreaming Timers • Native Task Worker</tspan></text>
+    <text x="24" y="214"><tspan fill="#FF3355">[SENTRY]   </tspan><tspan fill="#22C55E">sentry-watchdog.service: active</tspan><tspan fill="#94A3B8"> • </tspan><tspan fill="#E2E8F0">External gateways: DISABLED by default (opt-in pairing)</tspan></text>
+    <text x="24" y="242" class="sp"><tspan fill="#F59E0B">[ASH 🜂]    </tspan><tspan fill="#F8FAFC">"Built to be understood. Built to be owned. Awareness, Not Permission."</tspan></text>
+
+    <text x="24" y="274"><tspan fill="#22C55E">active</tspan><tspan fill="#94A3B8">  |  </tspan><tspan fill="#22C55E">active</tspan></text>
+    <text x="24" y="298"><tspan fill="#22C55E">raksha@raksha-os</tspan><tspan fill="#94A3B8">:~$ </tspan><tspan fill="#00F5FF">ash-talk </tspan><tspan fill="#00F5FF" class="cur">█</tspan></text>
+  </g>
+</svg>

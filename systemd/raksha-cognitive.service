@@ -1,0 +1,14 @@
+[Unit]
+Description=Raksha OS Sovereign Cognitive Engine (Gemma-4-E2B)
+After=network.target
+
+[Service]
+Type=simple
+User=raksha
+WorkingDirectory=/opt/raksha/llama.cpp
+ExecStart=/usr/local/bin/raksha-cognitive
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

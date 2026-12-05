@@ -1,0 +1,14 @@
+{
+  "name": "raksha-trinity-chat",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Private three-way autonomous chat: Pasan, Ash and Codex/Mystica",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@openai/codex": "0.166.0"
+  }
+}

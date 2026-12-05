@@ -1,0 +1,22 @@
+[Unit]
+Description=Ash Voice — Whisper STT + Piper TTS daemon
+After=sound.target raksha-harness.service
+Wants=sound.target
+
+[Service]
+Type=simple
+User=raksha
+Group=raksha
+WorkingDirectory=/opt/ash-core/voice
+ExecStart=/opt/ash-core/voice/venv/bin/python /opt/ash-core/voice/server.py
+Restart=always
+RestartSec=5
+Environment=ASH_HOME=/var/lib/ash
+Environment=VOICE_BASE=/opt/ash-core/voice
+Environment=ASH_VOICE_PORT=8888
+Environment=PYTHONUNBUFFERED=1
+StandardOutput=append:/var/lib/ash/logs/voice.log
+StandardError=append:/var/lib/ash/logs/voice.log
+
+# ash-interface.service is the canonical enabled unit for this same runtime.
+# Keep this corrected unit for compatibility, but do not enable both units.

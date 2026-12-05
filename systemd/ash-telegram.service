@@ -1,0 +1,14 @@
+[Unit]
+Description=Ash Telegram Gateway
+After=network.target ash-interface.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/ash-core/gateways
+ExecStart=/usr/bin/python3 /opt/ash-core/gateways/telegram-gateway.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
