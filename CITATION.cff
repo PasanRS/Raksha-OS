@@ -3,6 +3,7 @@ message: "If you use Raksha OS, the Ash cognitive runtime, or its Debian/Calamar
 type: software
 title: "Raksha OS (Awakening Edition): Sovereign Linux Operating System with Native Local Cognitive Layer (Ash)"
 version: "5.2.1"
+doi: "10.5281/zenodo.24876641"
 date-released: "2026-12-06"
 license: Apache-2.0
 repository-code: "https://github.com/PasanRS/Raksha-OS"

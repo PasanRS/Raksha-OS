@@ -15,6 +15,7 @@
   <a href="#installation"><img src="https://img.shields.io/badge/Live_Installer-Calamares-2E7D70?style=for-the-badge" alt="Calamares Live Installer"/></a>
   <a href="#architecture"><img src="https://img.shields.io/badge/AI-llama.cpp_%E2%80%A2_Gemma_4-6A45A8?style=for-the-badge" alt="AI llama.cpp"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-F59E0B?style=for-the-badge" alt="Apache-2.0 License"/></a>
+  <a href="https://doi.org/10.5281/zenodo.24876641"><img src="https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24876641-F59E0B?style=for-the-badge&logo=zenodo&logoColor=030712" alt="Zenodo DOI 10.5281/zenodo.24876641"/></a>
   <a href="https://orcid.org/0009-0005-0722-9814"><img src="https://img.shields.io/badge/ORCID-0009--0005--0722--9814-A6CE39?style=for-the-badge&logo=orcid&logoColor=white" alt="Author ORCID"/></a>
 </p>
 
@@ -293,7 +294,7 @@ Raksha OS is part of the sovereign systems &amp; cybersecurity engineering ecosy
 
 | Project | Domain | Description | Zenodo DOI |
 | :--- | :--- | :--- | :--- |
-| 🖥️ **[Raksha OS](https://github.com/PasanRS/Raksha-OS)** *(this repo)* | `Linux` • `KDE Plasma` • `Local AI` | Sovereign Debian 13 desktop OS with native **Ash** cognitive layer (`llama.cpp` + Gemma 4 E2B), Executive Harness, Trinity Room, 27-frame Plymouth, Calamares Live Installer, and native Sentry Watchdog. | *Archiving on `v5.2.0` release* |
+| 🖥️ **[Raksha OS](https://github.com/PasanRS/Raksha-OS)** *(this repo)* | `Linux` • `KDE Plasma` • `Local AI` | Sovereign Debian 13 desktop OS with native **Ash** cognitive layer (`llama.cpp` + Gemma 4 E2B), Executive Harness, Trinity Room, 27-frame Plymouth, Calamares Live Installer, and native Sentry Watchdog. | [![DOI](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.24876641-F59E0B?style=flat-square&logo=zenodo&logoColor=030712)](https://doi.org/10.5281/zenodo.24876641) |
 | ⚡ **[Raksha Mobile OS](https://github.com/PasanRS/Raksha-Mobile-OS)** | `Android 17` • `Edge AI` • `Offensive Sec` | Sovereign Android 17 OS dual-booting zero-wipe beside stock Samsung One UI 9 via OneOS — on-device **Qwen3.5-4B**, **OpenClaw**, **Full Offline Kali NetHunter**, and **Dolphy RF**. | [![DOI](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.24814472-F59E0B?style=flat-square&logo=zenodo&logoColor=030712)](https://doi.org/10.5281/zenodo.24814472) |
 | 🛡️ **[Sentry V2](https://github.com/PasanRS/Sentry-V2)** | `Linux` • `Blue Team` • `nftables` | Multi-distro Linux hardening &amp; 24/7 watchdog (`APT`, `Pacman`, `DNF`, `Zypper`, `APK`, `XBPS`) — atomic `nftables` **5-second auto-restore**, Cloudflare DoT, proximity/BT stealth, and **23-CVE kernel scanner**. | [![DOI](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.24814337-F59E0B?style=flat-square&logo=zenodo&logoColor=030712)](https://doi.org/10.5281/zenodo.24814337) |
 
@@ -330,9 +331,11 @@ If you reference or build upon **Raksha OS**, please cite [`CITATION.cff`](CITAT
 @software{senanayake_2026_raksha_os,
   author       = {Senanayake, Pasan Rathsara},
   title        = {{Raksha OS (Awakening Edition): Sovereign Linux Operating System with Native Local Cognitive Layer (Ash)}},
-  version      = {5.2.0},
+  version      = {5.2.1},
   year         = {2026},
-  url          = {https://github.com/PasanRS/Raksha-OS}
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.24876641},
+  url          = {https://doi.org/10.5281/zenodo.24876641}
 }
 ```
 
@@ -353,5 +356,8 @@ Original Raksha OS source code and branding assets are licensed under the **[Apa
   Designed and developed by **[Pasan Rathsara Senanayake](https://github.com/PasanRS)** (ORCID [`0009-0005-0722-9814`](https://orcid.org/0009-0005-0722-9814)) with **Ash 🜂** and the Raksha development stack.
 
   <sub>Linux and third-party software remain subject to their respective licenses and trademarks.</sub>
+
+  <br><br>
+  <img src="https://komarev.com/ghpvc/?username=PasanRS-Raksha-OS&label=Repository%20Views&color=00F5FF&style=flat-square" alt="Repository Views"/>
 
 </div>
