@@ -192,7 +192,7 @@ Raksha currently offers **three installation paths**. Choose the one that fits y
 
 **Recommended for evaluating the native desktop and a full bare-metal installation with local Gemma 4 E2B pre-bundled.**
 
-1. Download the scrubbed **Raksha OS v5.2.0** Live + Installer ISO (`5.7 GB`, hybrid UEFI + BIOS, `gemma-4-E2B_q4_0-it.gguf` pre-bundled) from [GitHub Releases](https://github.com/PasanRS/Raksha-OS/releases) and reassemble the verified split parts:
+1. Download the scrubbed **Raksha OS v5.2.0** Live + Installer ISO (**5.64 GiB / 6.06 GB**, hybrid UEFI + BIOS, `gemma-4-E2B_q4_0-it.gguf` pre-bundled) from [GitHub Releases](https://github.com/PasanRS/Raksha-OS/releases) and reassemble the 9 verified split parts:
    ```bash
    cat raksha-os-5.2.0-amd64.iso.part-* > raksha-os-5.2.0-amd64.iso
    sha256sum -c SHA256SUMS
