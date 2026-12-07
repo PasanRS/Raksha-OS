@@ -45,5 +45,5 @@ if [[ -n $target_root ]]; then
     systemctl --root="$target_root" enable "$unit"
 else
     systemctl enable "$unit"
-    systemctl daemon-reload
+    systemctl daemon-reload 2>/dev/null || true
 fi

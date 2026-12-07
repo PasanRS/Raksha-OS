@@ -184,10 +184,36 @@ Service availability depends on the selected installation path. Some optional co
 <a id="installation"></a>
 ## 🚀 Installation
 
-Raksha offers **four installation paths** — from a single-command online `curl` installer to a bare-metal Live + Calamares USB.
+Raksha offers **five installation paths** — including a tiny **~98 MB Kali-style Graphical NetInstaller USB** you can build straight from **Windows** (zero Rufus required!), a single-command Linux `curl` installer, and the full offline Live + Calamares ISO.
 
 <details open>
-<summary><b>Option A — Seamless Online Installer (<code>curl</code>, any Linux host)</b></summary>
+<summary><b>Option A — Bootable NetInstaller USB from Windows or Linux (~98 MB, Kali-style, Secure Boot ready)</b></summary>
+
+<br/>
+
+Create a tiny, **Microsoft UEFI Secure-Boot signed** Graphical NetInstaller USB in ~20 seconds — **no 6 GB download and no Rufus/BalenaEtcher required**. Booting the USB launches the interactive Graphical NetInstaller (Wi-Fi/Ethernet, username, dual-boot or full-disk partitioning) and automatically installs **Raksha OS 5.2** (KDE, GRUB, 27-frame Plymouth, Ash, Sentry, and `rakshafetch` on Bash/Zsh) online via [`netboot/preseed.cfg`](netboot/preseed.cfg).
+
+**From Windows PowerShell (plug in any FAT32 USB >= 256 MB):**
+```powershell
+irm https://raw.githubusercontent.com/PasanRS/Raksha-OS/main/netboot/make-raksha-netusb.ps1 | iex
+```
+
+**Or using Windows built-in `curl.exe`:**
+```cmd
+curl.exe -fsSL https://raw.githubusercontent.com/PasanRS/Raksha-OS/main/netboot/make-raksha-netusb.ps1 -o make-raksha-netusb.ps1 && powershell -ExecutionPolicy Bypass -File make-raksha-netusb.ps1
+```
+
+**From Linux / macOS (to any mounted FAT32 USB path, e.g. `/mnt/usb`):**
+```bash
+curl -fsSL https://raw.githubusercontent.com/PasanRS/Raksha-OS/main/netboot/make-raksha-netusb.sh | bash -s -- /mnt/usb
+```
+
+> **Safety:** The Windows builder strictly filters for removable USB drives (refusing `C:` and internal disks), SHA-256 verifies every Debian 13 boot file against official `deb.debian.org` checksums, and keeps `os-prober` enabled so dual-booting beside Windows is preserved.
+
+</details>
+
+<details open>
+<summary><b>Option B — Seamless Linux Online Installer (<code>curl</code>, any Linux host)</b></summary>
 
 <br/>
 
@@ -214,8 +240,8 @@ curl -fsSL https://raw.githubusercontent.com/PasanRS/Raksha-OS/main/install.sh |
 
 </details>
 
-<details open>
-<summary><b>Option B — Bootable Raksha OS v5.2.0 Live USB + Calamares (Bare Metal)</b></summary>
+<details>
+<summary><b>Option C — Bootable Raksha OS v5.2.0 Live USB + Calamares (Offline Bare Metal + Gemma 4)</b></summary>
 
 <br/>
 
@@ -237,7 +263,7 @@ curl -fsSL https://raw.githubusercontent.com/PasanRS/Raksha-OS/main/install.sh |
 </details>
 
 <details>
-<summary><b>Option C — Manual Debian 13 conversion script (inspect-first)</b></summary>
+<summary><b>Option D — Manual Debian 13 conversion script (inspect-first)</b></summary>
 
 <br/>
 
@@ -261,7 +287,7 @@ The conversion script includes backup, package-diversion, OS branding, `rakshafe
 </details>
 
 <details>
-<summary><b>Option D — Build from source (development)</b></summary>
+<summary><b>Option E — Build from source (development)</b></summary>
 
 <br/>
 
@@ -297,6 +323,7 @@ Read [the ISO package manifest](docs/ISO_PACKAGE_MANIFEST.md) and [the system bl
 | Executive Harness & Trinity | Source & systemd units included; loopback-only by default |
 | Native Sentry Watchdog | Integrated `sentry-watchdog.service` adapted from [Sentry V2](https://github.com/PasanRS/Sentry-V2) |
 | Fresh memory & privacy scrub | Zero maintainer credentials, personal memories, or pre-paired sessions shipped |
+| Bootable NetInstaller USB (`netboot/`) | ~98 MB Kali-style Graphical NetInstaller built directly from Windows PowerShell or Linux (`OVMF` Secure Boot verified) |
 | Terminal sigil &amp; Fastfetch | Tracked braille yantra sigil, `fastfetch` config, `rakshafetch` CLI, and interactive Bash/Zsh hook |
 | Online `curl` installer (`install.sh`) | Seamless auto-detect installer (Debian 13 full conversion, universal Linux cognitive layer, identity-only, ISO fetcher) |
 | Debian 13 network conversion | Dry-run-first converter targeting native Debian 13 (Trixie) with source fallback &amp; verified offline bundle support |
