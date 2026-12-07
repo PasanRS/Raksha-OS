@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Raksha OS 5.2 — Sovereign Linux with Native Cognitive Layer (Ash)</title>
+  <meta name="description" content="Raksha OS 5.2 (Awakening Edition): Sovereign Debian 13 Linux desktop with native Ash cognitive layer (llama.cpp + Gemma 4 E2B), 27-frame animated Plymouth boot, native Sentry watchdog, and zero-USB NetInstaller.">
+  <meta property="og:title" content="Raksha OS 5.2 — AWARENESS, NOT PERMISSION.">
+  <meta property="og:description" content="Sovereign Debian 13 Linux with a native local cognitive runtime (Ash), Executive Harness, Trinity Room, and Zero-USB Windows NetInstaller.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/hero-banner.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#040814">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <!-- Ambient sovereign backdrop -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-aura bg-aura-cyan" aria-hidden="true"></div>
+  <div class="bg-aura bg-aura-amber" aria-hidden="true"></div>
+
+  <!-- Sticky Navigation -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="Raksha OS home">
+        <img src="assets/raksha-logo.png" alt="Raksha OS emblem" width="34" height="34">
+        <span class="brand-text">
+          <strong>RAKSHA OS</strong>
+          <small>v5.2 AWAKENING</small>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#install">Install</a>
+        <a href="#experience">Experience</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#security">Sovereignty</a>
+        <a href="#ecosystem">Ecosystem</a>
+        <a href="#cite">Cite</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn-ghost" href="https://github.com/PasanRS/Raksha-OS" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.93c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13v3.16c0 .3.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          GitHub
+        </a>
+        <a class="btn-primary" href="#install">Get Raksha OS</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- HERO SECTION -->
+    <section id="top" class="hero">
+      <div class="container">
+        <!-- LARGE FLAGSHIP LOGO HERO BANNER -->
+        <div class="hero-emblem-bar">
+          <div class="emblem-lockup">
+            <img class="emblem-mask" src="assets/raksha-logo.png" alt="Raksha OS Naga Raksha Emblem" width="118" height="118">
+            <img class="emblem-ra" src="assets/raksha-ra-mark.png" alt="Raksha OS Sinhala Ra (රාක්ෂ) Logo" height="114">
+          </div>
+          <div class="emblem-meta">
+            <div class="pill-row">
+              <span class="pill pill-cyan"><span class="pulse-dot"></span> v5.2 Awakening Edition</span>
+              <a class="pill pill-amber" href="https://doi.org/10.5281/zenodo.24876641" target="_blank" rel="noopener">DOI 10.5281/zenodo.24876641</a>
+            </div>
+            <p class="emblem-tagline">SOVEREIGN COGNITIVE LINUX • SINHALA <strong>රාක්ෂ</strong> IDENTITY • DEBIAN 13 + ASH</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1>
+            <span class="kicker">SOVEREIGN DESKTOP LINUX</span>
+            AWARENESS,<br>
+            <span class="gradient-text">NOT PERMISSION.</span>
+          </h1>
+
+          <p class="hero-lead">
+            A Debian 13 (Trixie) Linux operating system engineered around a native local cognitive layer named <strong>Ash</strong> — uniting local <code>llama.cpp</code> + Gemma 4 E2B inference, an executive Harness, SQLite FTS5 memory, 27-frame animated boot, and the native <strong>Sentry</strong> security watchdog.
+          </p>
+
+          <div class="hero-cta">
+            <a class="btn-primary btn-lg" href="#install">
+              Install Now
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </a>
+            <a class="btn-secondary btn-lg" href="#architecture">Explore Architecture</a>
+            <a class="btn-ghost btn-lg" href="https://github.com/PasanRS/Raksha-OS/releases" target="_blank" rel="noopener">v5.2.0 Releases</a>
+          </div>
+
+          <dl class="hero-stats">
+            <div>
+              <dt>Zero-USB NetInstaller</dt>
+              <dd>~570 MB <small>Secure Boot + Wi-Fi</small></dd>
+            </div>
+            <div>
+              <dt>Offline Live ISO</dt>
+              <dd>5.64 GiB <small>Gemma 4 pre-bundled</small></dd>
+            </div>
+            <div>
+              <dt>AI Execution</dt>
+              <dd>127.0.0.1 <small>100% local loopback</small></dd>
+            </div>
+            <div>
+              <dt>License</dt>
+              <dd>Apache-2.0 <small>Open &amp; auditable</small></dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- INTERACTIVE TERMINAL SIMULATOR -->
+        <div class="terminal-shell" aria-label="Interactive Raksha OS terminal preview">
+          <div class="terminal-bar">
+            <div class="terminal-dots" aria-hidden="true">
+              <span class="dot dot-red"></span>
+              <span class="dot dot-yellow"></span>
+              <span class="dot dot-green"></span>
+            </div>
+            <div class="terminal-title">raksha@sovereign: ~ — konsole (interactive demo)</div>
+            <button type="button" class="term-reset-btn" id="term-reset" title="Reset terminal">Reset</button>
+          </div>
+
+          <div class="terminal-presets" role="toolbar" aria-label="Quick terminal commands">
+            <button type="button" class="chip active" data-cmd="rakshafetch">rakshafetch</button>
+            <button type="button" class="chip" data-cmd="ash-status">ash-status</button>
+            <button type="button" class="chip" data-cmd="systemctl status raksha-ash.target">raksha-ash.target</button>
+            <button type="button" class="chip" data-cmd="sentry status">sentry status</button>
+            <button type="button" class="chip" data-cmd="ash who are you?">ash</button>
+            <button type="button" class="chip" data-cmd="help">help</button>
+          </div>
+
+          <div class="terminal-body" id="terminal-output" tabindex="0" aria-live="polite"></div>
+
+          <form class="terminal-input-row" id="terminal-form" autocomplete="off">
+            <span class="prompt"><span class="p-user">raksha</span><span class="p-at">@</span><span class="p-host">sovereign</span><span class="p-sep">:</span><span class="p-dir">~</span><span class="p-sym">$</span></span>
+            <input type="text" id="terminal-input" placeholder="Try: rakshafetch, ash-status, sentry status, help..." aria-label="Run a command in the simulated Raksha terminal">
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSTALL MATRIX SECTION -->
+    <section id="install" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">01 / DEPLOY ANYWHERE</span>
+          <h2>Pick your machine. Install seamlessly.</h2>
+          <p>From a zero-USB Windows one-time UEFI NetInstaller with full Wi-Fi firmware to a single Linux <code>curl</code> command or bare-metal Live ISO with Gemma 4 E2B pre-bundled.</p>
+        </div>
+
+        <div class="install-shell">
+          <div class="install-tabs" role="tablist" aria-label="Installation methods">
+            <button type="button" class="install-tab active" role="tab" aria-selected="true" data-install="win-nousb">
+              <span class="tab-badge">Popular</span>
+              <strong>Windows (Zero-USB)</strong>
+              <small>One-time UEFI NetInstaller</small>
+            </button>
+            <button type="button" class="install-tab" role="tab" aria-selected="false" data-install="win-usb">
+              <strong>Windows (USB Stick)</strong>
+              <small>Zero Rufus • FAT32 UEFI</small>
+            </button>
+            <button type="button" class="install-tab" role="tab" aria-selected="false" data-install="linux-curl">
+              <strong>Linux (<code>curl</code>)</strong>
+              <small>Debian 13 or any distro</small>
+            </button>
+            <button type="button" class="install-tab" role="tab" aria-selected="false" data-install="live-iso">
+              <strong>Offline Live ISO</strong>
+              <small>Calamares + Gemma 4 E2B</small>
+            </button>
+            <button type="button" class="install-tab" role="tab" aria-selected="false" data-install="sigil-only">
+              <strong>Terminal Sigil Only</strong>
+              <small><code>rakshafetch</code> in 5 sec</small>
+            </button>
+          </div>
+
+          <div class="install-panel" id="install-panel"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- POWER-ON TO DESKTOP EXPERIENCE -->
+    <section id="experience" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">02 / POWER-ON TO DESKTOP</span>
+          <h2>Cohesive identity from firmware to desktop.</h2>
+          <p>Every stage of the boot sequence is tracked in source — custom GRUB artwork, a real 27-frame animated Plymouth boot sequence, Raksha-branded Graphical NetInstaller, SDDM Vedic login, and KDE Plasma.</p>
+        </div>
+
+        <div class="stage-viewer">
+          <div class="stage-nav" role="tablist" aria-label="Boot experience stages">
+            <button type="button" class="stage-btn active" data-stage="grub">
+              <span class="stage-num">01</span>
+              <span><strong>GRUB Bootloader (රා)</strong><small>Naga Raksha &amp; Sinhala 'Ra' theme</small></span>
+            </button>
+            <button type="button" class="stage-btn" data-stage="plymouth">
+              <span class="stage-num">02</span>
+              <span><strong>27-Frame Plymouth</strong><small>Live animated boot splash</small></span>
+            </button>
+            <button type="button" class="stage-btn" data-stage="netinst">
+              <span class="stage-num">03</span>
+              <span><strong>Raksha NetInstaller</strong><small>Dark obsidian GTK theme</small></span>
+            </button>
+            <button type="button" class="stage-btn" data-stage="sddm">
+              <span class="stage-num">04</span>
+              <span><strong>SDDM Vedic Sign-In</strong><small>Custom display manager</small></span>
+            </button>
+            <button type="button" class="stage-btn" data-stage="desktop">
+              <span class="stage-num">05</span>
+              <span><strong>KDE Plasma Desktop</strong><small>Sovereign look-and-feel</small></span>
+            </button>
+            <button type="button" class="stage-btn" data-stage="calamares">
+              <span class="stage-num">06</span>
+              <span><strong>Calamares Live USB</strong><small>Guided offline installer</small></span>
+            </button>
+          </div>
+
+          <div class="stage-display">
+            <div class="stage-frame" id="stage-frame">
+              <img id="stage-img" src="assets/grub.webp" alt="Raksha OS GRUB Bootloader with Naga Raksha mask and Sinhala Ra logo">
+              <span class="stage-tag" id="stage-tag">UEFI + BIOS BOOTLOADER</span>
+            </div>
+            <div class="stage-caption">
+              <h3 id="stage-title">Custom Raksha GRUB Boot Identity (Sinhala 'රා' Logo)</h3>
+              <p id="stage-desc">Signature Naga Raksha cyber-vein mask paired with the stylized Sinhala 'රා' (Ra) emblem and <code>os-prober</code> dual-boot preservation so Windows and Raksha OS live peacefully side by side.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE 3-LAYER ARCHITECTURE -->
+    <section id="architecture" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">03 / THREE-LAYER ARCHITECTURE</span>
+          <h2>Body, nervous system, and local mind.</h2>
+          <p>Click any component below to inspect its systemd unit, loopback binding, security posture, and exact repository path.</p>
+        </div>
+
+        <div class="arch-layout">
+          <div class="arch-layers">
+            <div class="arch-group">
+              <div class="arch-group-label"><span class="layer-tag tag-body">LAYER 1</span> The Body — Sovereign Linux Foundation</div>
+              <div class="arch-nodes">
+                <button type="button" class="arch-node active" data-node="debian">
+                  <strong>Debian 13 + KDE Plasma</strong>
+                  <small>systemd • SDDM • GRUB • Plymouth</small>
+                </button>
+                <button type="button" class="arch-node" data-node="sentry">
+                  <strong>Native Sentry Watchdog</strong>
+                  <small>sentry-watchdog.service</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="arch-group">
+              <div class="arch-group-label"><span class="layer-tag tag-nervous">LAYER 2</span> The Nervous System — <code>raksha-ash.target</code></div>
+              <div class="arch-nodes">
+                <button type="button" class="arch-node" data-node="harness">
+                  <strong>Executive Harness</strong>
+                  <small>127.0.0.1:8890 • audit &amp; policy</small>
+                </button>
+                <button type="button" class="arch-node" data-node="dashboard">
+                  <strong>Raksha Dashboard</strong>
+                  <small>127.0.0.1:8889 • live telemetry</small>
+                </button>
+                <button type="button" class="arch-node" data-node="trinity">
+                  <strong>Trinity Multi-Agent Room</strong>
+                  <small>Local multi-agent orchestration</small>
+                </button>
+                <button type="button" class="arch-node" data-node="reflexes">
+                  <strong>Reflexes &amp; Defibrillator</strong>
+                  <small>Heartbeat • dreaming • recovery</small>
+                </button>
+              </div>
+            </div>
+
+            <div class="arch-group">
+              <div class="arch-group-label"><span class="layer-tag tag-mind">LAYER 3</span> The Cognitive Layer — Local State</div>
+              <div class="arch-nodes">
+                <button type="button" class="arch-node" data-node="gemma">
+                  <strong>Gemma 4 E2B (llama.cpp)</strong>
+                  <small>127.0.0.1:8080 • GPU + CPU fallback</small>
+                </button>
+                <button type="button" class="arch-node" data-node="memory">
+                  <strong>SQLite FTS5 &amp; Ash State</strong>
+                  <small>/var/lib/ash • fresh local state</small>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="arch-inspector" id="arch-inspector" aria-live="polite"></aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOVEREIGNTY & SECURITY MATRIX -->
+    <section id="security" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">04 / PRIVACY &amp; SOVEREIGNTY</span>
+          <h2>Built to be understood. Built to be owned.</h2>
+          <p>Public releases are audited to ship zero maintainer credentials, zero pre-paired accounts, and zero telemetry. Every external capability fails closed until explicitly enabled by the host owner.</p>
+        </div>
+
+        <div class="security-grid">
+          <article class="sec-card">
+            <div class="sec-icon icon-cyan">01</div>
+            <h3>Loopback-Only AI by Default</h3>
+            <p>Local <code>llama.cpp</code> inference (<code>:8080</code>), Executive Harness (<code>:8890</code>), and Ash Interface (<code>:8891</code>) bind exclusively to <code>127.0.0.1</code> with zero cloud API keys required.</p>
+          </article>
+
+          <article class="sec-card">
+            <div class="sec-icon icon-amber">02</div>
+            <h3>Fail-Closed External Gateways</h3>
+            <p>WhatsApp, Telegram, and optional remote model fallbacks stay completely disabled until you explicitly configure <code>/var/lib/ash/identity/.env</code> or run <code>raksha-whatsapp-setup</code>.</p>
+          </article>
+
+          <article class="sec-card">
+            <div class="sec-icon icon-cyan">03</div>
+            <h3>Zero Maintainer State Scrub</h3>
+            <p>Every Live ISO and NetInstaller run initializes fresh local identity templates and SQLite FTS5 memory under <code>/var/lib/ash</code> — never inheriting personal sessions or logs.</p>
+          </article>
+
+          <article class="sec-card">
+            <div class="sec-icon icon-amber">04</div>
+            <h3>Native Sentry + Upgrade Safety</h3>
+            <p>Integrates the native <code>sentry-watchdog.service</code> firewall/host monitor, SHA-256 verification on all boot payloads, and <code>dpkg-divert</code> protection so Debian upgrades never overwrite Raksha identity.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ECOSYSTEM & ACADEMIC CITATION -->
+    <section id="ecosystem" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">05 / RAKSHA ECOSYSTEM</span>
+          <h2>One sovereign engineering stack across desktop, mobile, and defense.</h2>
+          <p>Designed and developed by <a href="https://github.com/PasanRS" target="_blank" rel="noopener">Pasan Rathsara Senanayake</a> at <a href="https://www.rakshasystems.com.au/" target="_blank" rel="noopener">Raksha Systems</a> (ORCID <a href="https://orcid.org/0009-0005-0722-9814" target="_blank" rel="noopener">0009-0005-0722-9814</a>), archived permanently on Zenodo.</p>
+        </div>
+
+        <div class="eco-grid">
+          <article class="eco-card eco-featured">
+            <div class="eco-top">
+              <span class="eco-tag">DESKTOP OS</span>
+              <a class="doi-link" href="https://doi.org/10.5281/zenodo.24876641" target="_blank" rel="noopener">DOI 10.5281/zenodo.24876641</a>
+            </div>
+            <h3>Raksha OS</h3>
+            <p>Sovereign Debian 13 desktop OS with native Ash cognitive layer (<code>llama.cpp</code> + Gemma 4 E2B), Executive Harness, Trinity Room, 27-frame Plymouth, Calamares Live Installer, and Zero-USB NetInstaller.</p>
+            <div class="eco-foot">
+              <a href="https://github.com/PasanRS/Raksha-OS" target="_blank" rel="noopener">GitHub Repository →</a>
+            </div>
+          </article>
+
+          <article class="eco-card">
+            <div class="eco-top">
+              <span class="eco-tag">MOBILE OS</span>
+              <a class="doi-link" href="https://doi.org/10.5281/zenodo.24814472" target="_blank" rel="noopener">DOI 10.5281/zenodo.24814472</a>
+            </div>
+            <h3>Raksha Mobile OS</h3>
+            <p>Sovereign Android 17 OS dual-booting zero-wipe beside stock Samsung One UI 9 via OneOS — on-device Qwen3.5-4B, OpenClaw, full offline Kali NetHunter, and Dolphy RF.</p>
+            <div class="eco-foot">
+              <a href="https://github.com/PasanRS/Raksha-Mobile-OS" target="_blank" rel="noopener">GitHub Repository →</a>
+            </div>
+          </article>
+
+          <article class="eco-card">
+            <div class="eco-top">
+              <span class="eco-tag">BLUE TEAM DEFENSE</span>
+              <a class="doi-link" href="https://doi.org/10.5281/zenodo.24814337" target="_blank" rel="noopener">DOI 10.5281/zenodo.24814337</a>
+            </div>
+            <h3>Sentry V2</h3>
+            <p>Multi-distro Linux hardening &amp; 24/7 watchdog (APT, Pacman, DNF, Zypper, APK, XBPS) — atomic <code>nftables</code> 5-second auto-restore, Cloudflare DoT, proximity stealth, and 23-CVE kernel scanner.</p>
+            <div class="eco-foot">
+              <a href="https://github.com/PasanRS/Sentry-V2" target="_blank" rel="noopener">GitHub Repository →</a>
+            </div>
+          </article>
+        </div>
+
+        <!-- ACADEMIC CITATION BOX -->
+        <div id="cite" class="cite-box">
+          <div class="cite-head">
+            <div>
+              <h3>Cite Raksha OS</h3>
+              <p>Archived on Zenodo under Apache License 2.0. Use BibTeX or <code>CITATION.cff</code> for research and derivative work.</p>
+            </div>
+            <button type="button" class="btn-secondary copy-btn" data-copy-target="bibtex-code">Copy BibTeX</button>
+          </div>
+          <pre><code id="bibtex-code">@software{senanayake_2026_raksha_os,
+  author       = {Senanayake, Pasan Rathsara},
+  title        = {{Raksha OS (Awakening Edition): Sovereign Linux Operating System with Native Local Cognitive Layer (Ash)}},
+  version      = {5.2.1},
+  year         = {2026},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.24876641},
+  url          = {https://doi.org/10.5281/zenodo.24876641}
+}</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/raksha-logo.png" alt="Raksha OS emblem" width="28" height="28">
+        <div>
+          <strong>RAKSHA OS 5.2 — AWARENESS, NOT PERMISSION.</strong>
+          <small>Original source &amp; branding licensed under Apache-2.0 • Upstream components follow their respective licenses.</small>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="https://www.rakshasystems.com.au/" target="_blank" rel="noopener">Raksha Systems</a>
+        <a href="https://github.com/PasanRS/Raksha-OS" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/PasanRS/Raksha-OS/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://doi.org/10.5281/zenodo.24876641" target="_blank" rel="noopener">Zenodo DOI</a>
+        <a href="https://orcid.org/0009-0005-0722-9814" target="_blank" rel="noopener">ORCID</a>
+        <a href="https://github.com/PasanRS/Raksha-OS/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

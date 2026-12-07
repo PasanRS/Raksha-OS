@@ -7,9 +7,15 @@
 # ═════════════════════════════════════════════════════════════════════════════
 set -Eeuo pipefail
 
+# Detach from Debian Installer's cdebconf passthrough so apt-get never deadlocks inside in-target!
+unset DEBIAN_HAS_FRONTEND DEBCONF_REDIR DEBCONF_FRONTEND DEBCONF_OLD_FD_BASE || true
+export DEBIAN_FRONTEND=noninteractive
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
 LOG_FILE="/var/log/raksha-netinstall.log"
 mkdir -p "$(dirname "$LOG_FILE")"
-exec > >(tee -a "$LOG_FILE") 2>&1
+# Plain file redirection (no /dev/fd process substitution which fails in d-i chroot)
+exec >> "$LOG_FILE" 2>&1
 
 MODE="full"
 REPO_REF="main"
