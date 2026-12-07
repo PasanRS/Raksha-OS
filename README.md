@@ -9,6 +9,7 @@
 </a>
 
 <p>
+  <a href="https://pasanrs.github.io/Raksha-OS/"><img src="https://img.shields.io/badge/Website-Raksha_OS_Portal-00F5FF?style=for-the-badge&logo=googlechrome&logoColor=030712" alt="Raksha OS Website"/></a>
   <a href="#installation"><img src="https://img.shields.io/badge/Release-v5.2.0_Awakening-00F5FF?style=for-the-badge&logo=linux&logoColor=030712" alt="Version v5.2.0"/></a>
   <a href="#explore-raksha"><img src="https://img.shields.io/badge/Base-Debian_13-162D50?style=for-the-badge&logo=debian&logoColor=white" alt="Debian 13"/></a>
   <a href="#the-raksha-experience"><img src="https://img.shields.io/badge/Desktop-KDE_Plasma-1D99F3?style=for-the-badge&logo=kde&logoColor=white" alt="KDE Plasma"/></a>
