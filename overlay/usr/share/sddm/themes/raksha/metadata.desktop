@@ -1,0 +1,15 @@
+[SddmGreeterTheme]
+Name=Raksha OS
+Description=Raksha OS — Glassmorphic login greeter with neon demon brand
+Author=Pasan Senanayake
+Copyright=(c) 2024-2026 Pasan Senanayake
+License=GPL-2.0-or-later
+Type=sddm-theme
+Version=1.0
+Website=https://raksha.os
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=raksha
+Theme-API=2.0
+QtVersion=6
+Email=prs.vid@gmail.com

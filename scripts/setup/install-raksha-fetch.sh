@@ -248,6 +248,7 @@ if [[ -n "$target_user" && "$target_user" != "root" ]]; then
             inject_rc_hook "$user_home/.zshrc"
         fi
         if [[ -z "$target_root" ]] && id "$target_user" >/dev/null 2>&1; then
+            chown "$target_user:$target_user" "$user_home/.config" 2>/dev/null || true
             chown -R "$target_user:$target_user" \
                 "$user_home/.config/fastfetch" \
                 "$user_home/.config/raksha_sigil.txt" \

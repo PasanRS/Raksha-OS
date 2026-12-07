@@ -345,10 +345,10 @@ autostart_dir="$target_root/home/$target_user/.config/autostart"
 install -d -m 0755 "$autostart_dir"
 install -m 0644 "$source_dir/config/onboarding/raksha-welcome.desktop" \
     "$autostart_dir/raksha-welcome.desktop"
-if [[ -z "$target_root" ]]; then
+if [[ -z "$target_root" ]] && id "$target_user" >/dev/null 2>&1; then
     chown -R "$target_user:$target_user" \
-        "$target_root/home/$target_user/.raksha" \
-        "$target_root/home/$target_user/.config/autostart"
+        "/home/$target_user/.raksha" \
+        "/home/$target_user/.config"
 fi
 
 if [[ -z "$target_root" ]]; then

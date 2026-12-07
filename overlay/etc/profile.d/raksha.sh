@@ -1,30 +1,17 @@
-#!/bin/bash
-# Raksha OS — First Boot Environment
-# Sourced by login shells
+# Raksha OS — Environment Defaults
+# Sourced by login shells (keep safe for both X11 and Wayland sessions)
 
-# Ash identity
 export ASH_HOME=/var/lib/ash
-export ASH_VERSION=0.1.0-alpha
-export LLAMA_URL=http://127.0.0.1:8080/v1/chat/completations
-export DISPLAY=:0
+export ASH_VERSION=5.2.0
+export LLAMA_URL=http://127.0.0.1:8080/v1/chat/completions
 
-# PATH
-export PATH=$HOME/.local/bin:$HOME/bin:/usr/local/bin:$PATH
+# Ensure user local bins are on PATH
+case ":$PATH:" in
+    *":$HOME/.local/bin:"*) ;;
+    *) export PATH="$HOME/.local/bin:$HOME/bin:/usr/local/bin:$PATH" ;;
+esac
 
-# Bedrock Linux
+# Bedrock Linux (if present)
 if [ -f /bedrock/etc/profile.d/bedrock.sh ]; then
-    source /bedrock/etc/profile.d/bedrock.sh
-fi
-
-# Python venv for Ash tools
-if [ -d /opt/ash-core/venv ]; then
-    source /opt/ash-core/venv/bin/activate 2>/dev/null
-fi
-
-# Welcome message (first boot only)
-if [ ! -f /var/lib/ash/.initialized ]; then
-    echo ""
-    echo "  🜂  Raksha OS — Initializing..."
-    echo "  Ash is waking up. Please wait."
-    echo ""
+    . /bedrock/etc/profile.d/bedrock.sh
 fi
