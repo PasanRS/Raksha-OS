@@ -307,6 +307,18 @@ function Invoke-RakshaNoUsbNetInst {
             Remove-Item -Path $tmpPath -Force -ErrorAction SilentlyContinue
         }
 
+        # ── Download Raksha OS Graphical Installer branding overlay (~48 KB) ─
+        $brandingInstalled = $false
+        try {
+            $brandingDest = "$payloadRoot\raksha-branding.cpio.gz"
+            Write-Info "Downloading Raksha OS Graphical Installer theme & banner overlay (~48 KB)..."
+            Get-RemoteFile -Url "$RawBase/netboot/raksha-branding.cpio.gz" -Destination $brandingDest
+            $brandingInstalled = $true
+            Write-Ok "Installed Raksha OS Graphical Installer branding overlay."
+        } catch {
+            Write-Warn "Optional Raksha branding overlay skipped (installer will still boot cleanly)."
+        }
+
         # ── Generate Raksha GRUB NetInstaller menu on ESP ────────────────────
         Write-Info "Writing Raksha OS 5.2 NetInstaller GRUB menu..."
         $preseedFull = "$RawBase/netboot/preseed.cfg"
@@ -324,11 +336,10 @@ search --no-floppy --file --set=netroot /raksha-netboot/.raksha-netboot-root
             $kernelPrefix = "/debian-installer/amd64"
         }
 
-        $initrdLine = if ($NoFirmware) {
-            "initrd  $kernelPrefix/initrd.gz"
-        } else {
-            "initrd  $kernelPrefix/initrd.gz $kernelPrefix/firmware.cpio.gz"
-        }
+        $initrdParts = @("$kernelPrefix/initrd.gz")
+        if (-not $NoFirmware) { $initrdParts += "$kernelPrefix/firmware.cpio.gz" }
+        if ($brandingInstalled) { $initrdParts += "$kernelPrefix/raksha-branding.cpio.gz" }
+        $initrdLine = "initrd  " + ($initrdParts -join " ")
 
         $grubCfgContent = @"
 # Raksha OS 5.2 (Awakening Edition) - Zero-USB UEFI NetInstaller GRUB Menu

@@ -257,7 +257,16 @@ function Invoke-RakshaNetUSB {
             Remove-Item -Path $tmpPath -Force -ErrorAction SilentlyContinue
         }
 
-        # ── Download Raksha OS GRUB NetInstaller menu & splash artwork ───────
+        # ── Download Raksha OS GRUB NetInstaller menu, branding & splash ─────
+        Write-Info "Installing Raksha OS Graphical Installer theme & banner overlay (~48 KB)..."
+        try {
+            $brandingDest = Join-Path $targetRoot "debian-installer\amd64\raksha-branding.cpio.gz"
+            Get-RemoteFile -Url "$RawBase/netboot/raksha-branding.cpio.gz" -Destination $brandingDest
+            Write-Ok "Installed Raksha OS Graphical Installer branding overlay."
+        } catch {
+            Write-Warn "Optional Raksha branding overlay skipped."
+        }
+
         Write-Info "Installing Raksha OS GRUB NetInstaller menu (preseed -> GitHub main)..."
         $grubCfgDest = Join-Path $targetRoot "debian-installer\amd64\grub\grub.cfg"
         Get-RemoteFile -Url "$RawBase/netboot/grub.cfg" -Destination $grubCfgDest

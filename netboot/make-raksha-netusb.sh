@@ -105,6 +105,10 @@ EOF
         echo "[  ok  ] Verified & installed debian-installer/amd64/firmware.cpio.gz"
     fi
 
+    echo "[raksha-netusb] Installing Raksha OS Graphical Installer branding overlay (~48 KB)..."
+    curl -fsSL --retry 4 "${RAW_BASE}/netboot/raksha-branding.cpio.gz" \
+        -o "${TARGET_DIR}/debian-installer/amd64/raksha-branding.cpio.gz" || true
+
     echo "[raksha-netusb] Installing Raksha OS GRUB NetInstaller menu & splash..."
     curl -fsSL --retry 4 "${RAW_BASE}/netboot/grub.cfg" -o "${TARGET_DIR}/debian-installer/amd64/grub/grub.cfg"
     curl -fsSL --retry 3 "${RAW_BASE}/overlay/boot/grub/themes/raksha/background-16x9.png" \
