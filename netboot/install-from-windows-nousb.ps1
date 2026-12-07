@@ -1,12 +1,16 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-  Raksha OS 5.2 — Zero-USB Windows UEFI NetInstaller Setup (~98 MB, Secure Boot ready!)
+  Raksha OS 5.2 — Zero-USB Windows UEFI NetInstaller Setup (Wi-Fi Firmware Bundled, Secure Boot Ready!)
 
 .DESCRIPTION
   Sets up a ONE-TIME UEFI boot entry directly from Windows so your laptop boots
   straight into the Raksha OS 5.2 Graphical NetInstaller on the next restart —
   NO USB stick, NO Rufus, and NO 6 GB ISO download required!
+
+  Includes Debian 13's official non-free hardware firmware overlay
+  (`firmware.cpio.gz`, SHA-256 verified) so Intel/Realtek/MediaTek/Qualcomm/Broadcom
+  Wi-Fi & Ethernet cards work immediately during installation.
 
   Safety architecture:
     • Never modifies or replaces Windows Boot Manager ({bootmgr}).
@@ -14,12 +18,9 @@
       of the installer, your laptop boots straight back into Windows untouched.
     • Uses Microsoft UEFI CA-signed Debian Shim + signed GRUB2 (works WITH
       Secure Boot enabled).
-    • Storage selection (100% Secure-Boot & BitLocker compatible):
-        - If your Windows EFI System Partition has >= 120 MB free, installs
-          directly onto the ESP with zero disk resizing.
-        - Otherwise (e.g., standard 100 MB Windows ESP), asks explicit confirmation
-          to create a tiny 256 MB FAT32 staging partition (RAKSHA-NET) shrunk from C:.
     • Run with -Cleanup (or $env:RAKSHA_CLEANUP='1') to remove everything cleanly.
+    • Pass -NoFirmware (or $env:RAKSHA_NO_FIRMWARE='1') for a smaller ~98 MB
+      Ethernet/VM-only download.
 
 .EXAMPLE
   # Run in an Administrator PowerShell window:
@@ -35,16 +36,18 @@ function Invoke-RakshaNoUsbNetInst {
     param(
         [string]$RepoRef = $(if ($env:RAKSHA_REPO_REF) { $env:RAKSHA_REPO_REF } else { "main" }),
         [switch]$Cleanup = $(if ($env:RAKSHA_CLEANUP -eq "1" -or $env:RAKSHA_CLEANUP -eq "true") { $true } else { $false }),
+        [switch]$NoFirmware = $(if ($env:RAKSHA_NO_FIRMWARE -eq "1" -or $env:RAKSHA_NO_FIRMWARE -eq "true") { $true } else { $false }),
         [switch]$NoRebootPrompt
     )
 
     $ErrorActionPreference = "Stop"
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-    $DebianBase = "https://deb.debian.org/debian/dists/trixie/main/installer-amd64/current/images"
-    $RawBase    = "https://raw.githubusercontent.com/PasanRS/Raksha-OS/$RepoRef"
-    $StateDir   = "C:\ProgramData\RakshaNetboot"
-    $StateFile  = Join-Path $StateDir "state.json"
+    $DebianBase   = "https://deb.debian.org/debian/dists/trixie/main/installer-amd64/current/images"
+    $FirmwareBase = "https://cdimage.debian.org/cdimage/firmware/trixie/current"
+    $RawBase      = "https://raw.githubusercontent.com/PasanRS/Raksha-OS/$RepoRef"
+    $StateDir     = "C:\ProgramData\RakshaNetboot"
+    $StateFile    = Join-Path $StateDir "state.json"
 
     Write-Host ""
     Write-Host "  ██████╗  █████╗ ██╗  ██╗███████╗██╗  ██╗ █████╗      ██████╗ ███████╗" -ForegroundColor Cyan
@@ -53,7 +56,11 @@ function Invoke-RakshaNoUsbNetInst {
     Write-Host "  ██╔══██╗██╔══██║██╔═██╗ ╚════██║██╔══██║██╔══██║    ██║   ██║╚════██║" -ForegroundColor Cyan
     Write-Host "  ██║  ██║██║  ██║██║  ██╗███████║██║  ██║██║  ██║    ╚██████╔╝███████║" -ForegroundColor Cyan
     Write-Host "  ╚═╝  ╚═╝╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝     ╚═════╝ ╚══════╝" -ForegroundColor Cyan
-    Write-Host "  Raksha OS 5.2 — Zero-USB Windows UEFI NetInstaller (~98 MB, One-Time Boot)" -ForegroundColor Yellow
+    if ($NoFirmware) {
+        Write-Host "  Raksha OS 5.2 — Zero-USB Windows UEFI NetInstaller (~98 MB, No Wi-Fi Firmware)" -ForegroundColor Yellow
+    } else {
+        Write-Host "  Raksha OS 5.2 — Zero-USB Windows UEFI NetInstaller (~570 MB w/ Full Wi-Fi Firmware)" -ForegroundColor Yellow
+    }
     Write-Host "  AWARENESS, NOT PERMISSION." -ForegroundColor DarkGray
     Write-Host ""
 
@@ -103,10 +110,9 @@ function Invoke-RakshaNoUsbNetInst {
         return
     }
 
-    # Verify UEFI firmware (not Legacy BIOS)
     $fwCheck = & bcdedit.exe /enum "{fwbootmgr}" 2>&1
     if ($LASTEXITCODE -ne 0) {
-        throw "UEFI firmware boot manager ({fwbootmgr}) was not detected. Zero-USB mode requires a UEFI Windows installation; on Legacy BIOS laptops, use the USB builder (make-raksha-netusb.ps1)."
+        throw "UEFI firmware boot manager ({fwbootmgr}) was not detected. Zero-USB mode requires a UEFI Windows installation; on Legacy BIOS laptops, use make-raksha-netusb.ps1."
     }
 
     # ── Mount EFI System Partition temporarily ───────────────────────────────
@@ -138,13 +144,13 @@ function Invoke-RakshaNoUsbNetInst {
                     Write-Ok "Removed $p"
                 }
             }
-            # Check if our tiny RAKSHA-NET staging partition exists
             $rakshaVol = Get-Volume -FileSystemLabel "RAKSHA-NET" -ErrorAction SilentlyContinue | Select-Object -First 1
             if ($rakshaVol) {
-                $confirmDel = Read-Host "Found 256 MB staging partition 'RAKSHA-NET'. Delete it? (y/N)"
+                $sizeMB = [math]::Round($rakshaVol.Size / 1MB, 0)
+                $confirmDel = Read-Host "Found ${sizeMB} MB staging partition 'RAKSHA-NET'. Delete it? (y/N)"
                 if ($confirmDel -match '^[Yy]') {
                     Get-Partition | Where-Object { $_.AccessPaths -contains $rakshaVol.Path -or ($rakshaVol.DriveLetter -and $_.DriveLetter -eq $rakshaVol.DriveLetter) } | Remove-Partition -Confirm:$false
-                    Write-Ok "Removed RAKSHA-NET staging partition (you can reclaim the 256 MB into C: in Disk Management)."
+                    Write-Ok "Removed RAKSHA-NET staging partition (you can reclaim the space into C: in Disk Management)."
                 }
             }
             if (Test-Path $StateDir) { Remove-Item -Path $StateDir -Recurse -Force }
@@ -153,52 +159,79 @@ function Invoke-RakshaNoUsbNetInst {
         }
 
         # ── Check ESP free space & pick storage layout ───────────────────────
+        $neededMB       = if ($NoFirmware) { 125 } else { 650 }
+        $partSizeMB     = if ($NoFirmware) { 256 } else { 768 }
+        $partSizeBytes  = [int64]$partSizeMB * 1048576
+
         $espDriveInfo = New-Object System.IO.DriveInfo("${espLetter}:")
         $espFreeMB = [math]::Round($espDriveInfo.AvailableFreeSpace / 1MB, 1)
-        Write-Info "EFI System Partition free space: ${espFreeMB} MB"
+        Write-Info "EFI System Partition free space: ${espFreeMB} MB (payload requires ~${neededMB} MB)"
 
         $payloadMode = "esp"
         $payloadRoot = "${espLetter}:\debian-installer\amd64"
-        $payloadSubpath = "/debian-installer/amd64"
         $createdPartition = $false
         $stageDriveLetter = $null
 
-        if ($espFreeMB -lt 120) {
+        if ($espFreeMB -lt $neededMB) {
             if ($espFreeMB -lt 6) {
                 throw "EFI System Partition has only ${espFreeMB} MB free (need at least 6 MB for signed Shim + GRUB2)."
             }
             $payloadMode = "fat32_part"
-            Write-Warn "Your EFI partition has ${espFreeMB} MB free (standard 100 MB Windows ESP; full payload needs ~105 MB)."
-            Write-Info "Solution: Create a tiny 256 MB FAT32 staging partition (RAKSHA-NET) shrunk safely from C:."
+            Write-Warn "Your EFI partition has ${espFreeMB} MB free (need ~${neededMB} MB for kernel + ramdisk + Wi-Fi firmware)."
+            Write-Info "Solution: Use a tiny ${partSizeMB} MB FAT32 staging partition ('RAKSHA-NET') on disk."
             Write-Info "Only 3.3 MB (signed Shim + GRUB2) goes on your ESP; works even with Secure Boot & BitLocker ON!"
 
-            # Check if an existing RAKSHA-NET partition can be reused
             $existingVol = Get-Volume -FileSystemLabel "RAKSHA-NET" -ErrorAction SilentlyContinue | Select-Object -First 1
-            if ($existingVol -and $existingVol.FileSystem -eq "FAT32" -and $existingVol.SizeRemaining -gt 120MB) {
+            if ($existingVol -and $existingVol.FileSystem -eq "FAT32" -and ($existingVol.Size / 1MB) -ge $neededMB) {
                 if (-not $existingVol.DriveLetter) {
                     $stageDriveLetter = Get-FreeDriveLetter
                     Get-Partition | Where-Object { $_.AccessPaths -contains $existingVol.Path } | Set-Partition -NewDriveLetter $stageDriveLetter
                 } else {
                     $stageDriveLetter = $existingVol.DriveLetter
                 }
-                Write-Ok "Reusing existing FAT32 'RAKSHA-NET' staging partition (${stageDriveLetter}:)."
+                Write-Ok "Reusing existing FAT32 'RAKSHA-NET' staging partition (${stageDriveLetter}:, $([math]::Round($existingVol.Size / 1MB, 0)) MB)."
             } else {
+                if ($existingVol) {
+                    $oldMB = [math]::Round($existingVol.Size / 1MB, 0)
+                    Write-Warn "Found an older ${oldMB} MB 'RAKSHA-NET' partition (too small for the ${neededMB} MB payload with Wi-Fi firmware)."
+                    $confirmReplace = Read-Host "Remove the old ${oldMB} MB 'RAKSHA-NET' partition and recreate it as ${partSizeMB} MB? Type YES to continue"
+                    if ($confirmReplace -ne "YES") {
+                        Write-Info "Cancelled by user. No disk or boot changes were made."
+                        return
+                    }
+                    $oldPart = Get-Partition | Where-Object { $_.AccessPaths -contains $existingVol.Path -or ($existingVol.DriveLetter -and $_.DriveLetter -eq $existingVol.DriveLetter) } | Select-Object -First 1
+                    if ($oldPart) {
+                        Remove-Partition -InputObject $oldPart -Confirm:$false
+                        Write-Ok "Removed old ${oldMB} MB 'RAKSHA-NET' partition."
+                        # Reclaim freed space back into C: if adjacent
+                        try {
+                            $cSuppAfter = Get-PartitionSupportedSize -DriveLetter C
+                            $cNow = Get-Partition -DriveLetter C
+                            if ($cSuppAfter.SizeMax -gt $cNow.Size) {
+                                Resize-Partition -DriveLetter C -Size $cSuppAfter.SizeMax
+                                Write-Ok "Reclaimed space cleanly into C: before creating ${partSizeMB} MB partition."
+                            }
+                        } catch {}
+                    }
+                } else {
+                    $confirm = Read-Host "Shrink C: by ${partSizeMB} MB to create temporary FAT32 'RAKSHA-NET' boot partition? Type YES to continue"
+                    if ($confirm -ne "YES") {
+                        Write-Info "Cancelled by user. No disk or boot changes were made."
+                        return
+                    }
+                }
+
                 $cPart = Get-Partition -DriveLetter C
                 $supported = Get-PartitionSupportedSize -DriveLetter C
-                $minNeededBytes = 300MB
-                if (($cPart.Size - $supported.SizeMin) -lt $minNeededBytes) {
-                    throw "C: cannot be shrunk by 256 MB right now (free contiguous space too small). Use a USB stick with make-raksha-netusb.ps1 instead."
+                if (($cPart.Size - $supported.SizeMin) -lt ($partSizeBytes + 32MB)) {
+                    throw "C: cannot be shrunk by ${partSizeMB} MB right now (free contiguous space too small). Use a USB stick with make-raksha-netusb.ps1 instead."
                 }
-                $confirm = Read-Host "Shrink C: by 256 MB (0.25 GB) to create temporary FAT32 'RAKSHA-NET' boot partition? Type YES to continue"
-                if ($confirm -ne "YES") {
-                    Write-Info "Cancelled by user. No disk or boot changes were made."
-                    return
-                }
-                $newCSize = $cPart.Size - 268435456  # 256 MiB
-                Write-Info "Shrinking C: by 256 MB..."
+
+                $newCSize = $cPart.Size - $partSizeBytes
+                Write-Info "Shrinking C: by ${partSizeMB} MB..."
                 Resize-Partition -DriveLetter C -Size $newCSize
                 $stageDriveLetter = Get-FreeDriveLetter
-                Write-Info "Creating 256 MB FAT32 staging partition (${stageDriveLetter}: RAKSHA-NET)..."
+                Write-Info "Creating ${partSizeMB} MB FAT32 staging partition (${stageDriveLetter}: RAKSHA-NET)..."
                 $newPart = New-Partition -DiskNumber $cPart.DiskNumber -UseMaximumSize -DriveLetter $stageDriveLetter
                 Format-Volume -Partition $newPart -FileSystem FAT32 -NewFileSystemLabel "RAKSHA-NET" -Confirm:$false | Out-Null
                 $createdPartition = $true
@@ -206,14 +239,13 @@ function Invoke-RakshaNoUsbNetInst {
             }
 
             $payloadRoot = "${stageDriveLetter}:\raksha-netboot"
-            $payloadSubpath = "/raksha-netboot"
             New-Item -ItemType Directory -Path $payloadRoot -Force | Out-Null
             Set-Content -Path (Join-Path $payloadRoot ".raksha-netboot-root") -Value "raksha-os-5.2-netboot" -Encoding ASCII
         } else {
             Write-Ok "EFI partition has plenty of space (${espFreeMB} MB) — installing directly onto ESP with ZERO disk resizing!"
         }
 
-        # ── Download & SHA-256 verify Debian 13 NetInstaller files (~98 MB) ──
+        # ── Download & SHA-256 verify Debian 13 NetInstaller files ───────────
         New-Item -ItemType Directory -Path $stageDir -Force | Out-Null
         Write-Info "Fetching official Debian 13 (Trixie) SHA256SUMS..."
         $sumsFile = Join-Path $stageDir "SHA256SUMS"
@@ -227,34 +259,52 @@ function Invoke-RakshaNoUsbNetInst {
         }
 
         $manifest = @(
-            @{ Rel = "netboot/gtk/debian-installer/amd64/bootnetx64.efi"; Dest = "${espLetter}:\EFI\raksha-netboot\bootnetx64.efi";  Desc = "UEFI Secure Boot Shim (1.0 MB)" },
-            @{ Rel = "netboot/gtk/debian-installer/amd64/grubx64.efi";    Dest = "${espLetter}:\EFI\raksha-netboot\grubx64.efi";     Desc = "Signed GRUB2 Bootloader (2.3 MB)" },
-            @{ Rel = "netboot/gtk/debian-installer/amd64/grub/font.pf2";  Dest = "${espLetter}:\debian-installer\amd64\grub\font.pf2"; Desc = "GRUB Unicode Font (5 KB)" },
-            @{ Rel = "netboot/gtk/debian-installer/amd64/linux";          Dest = "$payloadRoot\linux";                               Desc = "Debian 13 Kernel (12 MB)" },
-            @{ Rel = "netboot/gtk/debian-installer/amd64/initrd.gz";      Dest = "$payloadRoot\initrd.gz";                           Desc = "Graphical NetInstaller Initrd (83 MB)" }
+            @{ Url = "$DebianBase/netboot/gtk/debian-installer/amd64/bootnetx64.efi"; HashKey = "netboot/gtk/debian-installer/amd64/bootnetx64.efi"; Dest = "${espLetter}:\EFI\raksha-netboot\bootnetx64.efi";  Desc = "UEFI Secure Boot Shim (1.0 MB)" },
+            @{ Url = "$DebianBase/netboot/gtk/debian-installer/amd64/grubx64.efi";    HashKey = "netboot/gtk/debian-installer/amd64/grubx64.efi";    Dest = "${espLetter}:\EFI\raksha-netboot\grubx64.efi";     Desc = "Signed GRUB2 Bootloader (2.3 MB)" },
+            @{ Url = "$DebianBase/netboot/gtk/debian-installer/amd64/grub/font.pf2";  HashKey = "netboot/gtk/debian-installer/amd64/grub/font.pf2";  Dest = "${espLetter}:\debian-installer\amd64\grub\font.pf2"; Desc = "GRUB Unicode Font (5 KB)" },
+            @{ Url = "$DebianBase/netboot/gtk/debian-installer/amd64/linux";          HashKey = "netboot/gtk/debian-installer/amd64/linux";          Dest = "$payloadRoot\linux";                               Desc = "Debian 13 Kernel (12 MB)" },
+            @{ Url = "$DebianBase/netboot/gtk/debian-installer/amd64/initrd.gz";      HashKey = "netboot/gtk/debian-installer/amd64/initrd.gz";      Dest = "$payloadRoot\initrd.gz";                           Desc = "Graphical NetInstaller Initrd (83 MB)" }
         )
+
+        if (-not $NoFirmware) {
+            Write-Info "Fetching official Debian 13 non-free hardware firmware SHA256SUMS..."
+            $fwSumsFile = Join-Path $stageDir "FIRMWARE_SHA256SUMS"
+            Get-RemoteFile -Url "$FirmwareBase/SHA256SUMS" -Destination $fwSumsFile
+            foreach ($line in (Get-Content $fwSumsFile)) {
+                if ($line -match '^([0-9a-fA-F]{64})\s+(\S+)$') {
+                    $expectedHashes["fw:" + $matches[2].Trim()] = $matches[1].ToLower()
+                }
+            }
+            $manifest += @{
+                Url     = "$FirmwareBase/firmware.cpio.gz"
+                HashKey = "fw:firmware.cpio.gz"
+                Dest    = "$payloadRoot\firmware.cpio.gz"
+                Desc    = "Official Wi-Fi/Ethernet Hardware Firmware Bundle (~474 MB)"
+            }
+        }
 
         $idx = 0
         foreach ($item in $manifest) {
             $idx++
-            $rel = $item.Rel
-            if (-not $expectedHashes.ContainsKey($rel)) {
-                throw "Missing expected SHA-256 entry for $rel in Debian SHA256SUMS."
+            $key = $item.HashKey
+            if (-not $expectedHashes.ContainsKey($key)) {
+                throw "Missing expected SHA-256 entry for $key."
             }
-            $tmpPath = Join-Path $stageDir ($rel -replace '/', '\')
+            $tmpPath = Join-Path $stageDir ("dl-" + $idx + "-" + (Split-Path -Leaf $item.Dest))
             Write-Info "[$idx/$($manifest.Count)] Downloading $($item.Desc)..."
-            Get-RemoteFile -Url "$DebianBase/$rel" -Destination $tmpPath
+            Get-RemoteFile -Url $item.Url -Destination $tmpPath
 
             $actual = (Get-FileHash -Path $tmpPath -Algorithm SHA256).Hash.ToLower()
-            $expect = $expectedHashes[$rel]
+            $expect = $expectedHashes[$key]
             if ($actual -ne $expect) {
-                throw "SHA-256 verification FAILED for $rel! Expected $expect, got $actual."
+                throw "SHA-256 verification FAILED for $($item.Desc)! Expected $expect, got $actual."
             }
             Write-Ok "Verified SHA-256: $(Split-Path -Leaf $item.Dest)"
 
             $destDir = Split-Path -Parent $item.Dest
             if (-not (Test-Path $destDir)) { New-Item -ItemType Directory -Path $destDir -Force | Out-Null }
             Copy-Item -Path $tmpPath -Destination $item.Dest -Force
+            Remove-Item -Path $tmpPath -Force -ErrorAction SilentlyContinue
         }
 
         # ── Generate Raksha GRUB NetInstaller menu on ESP ────────────────────
@@ -272,6 +322,12 @@ search --no-floppy --file --set=netroot /raksha-netboot/.raksha-netboot-root
         } else {
             $rootLookup = ""
             $kernelPrefix = "/debian-installer/amd64"
+        }
+
+        $initrdLine = if ($NoFirmware) {
+            "initrd  $kernelPrefix/initrd.gz"
+        } else {
+            "initrd  $kernelPrefix/initrd.gz $kernelPrefix/firmware.cpio.gz"
         }
 
         $grubCfgContent = @"
@@ -304,24 +360,24 @@ menuentry 'Raksha OS 5.2 - Graphical NetInstaller (Full KDE + Ash + Sentry)' {
     set background_color=black
     echo 'Loading Raksha OS 5.2 Graphical NetInstaller kernel...'
     linux   $kernelPrefix/linux vga=788 preseed/url=$preseedFull --- quiet
-    echo 'Loading NetInstaller ramdisk...'
-    initrd  $kernelPrefix/initrd.gz
+    echo 'Loading NetInstaller ramdisk & hardware firmware...'
+    $initrdLine
 }
 
 menuentry 'Raksha OS 5.2 - Minimal Core NetInstaller (Fast CLI + Ash + Sentry)' {
     set background_color=black
     echo 'Loading Raksha OS 5.2 Minimal Core NetInstaller...'
     linux   $kernelPrefix/linux vga=788 preseed/url=$preseedMin --- quiet
-    echo 'Loading NetInstaller ramdisk...'
-    initrd  $kernelPrefix/initrd.gz
+    echo 'Loading NetInstaller ramdisk & hardware firmware...'
+    $initrdLine
 }
 
 menuentry 'Raksha OS 5.2 - Expert Graphical NetInstaller (Full Control)' {
     set background_color=black
     echo 'Loading Raksha OS 5.2 Expert NetInstaller...'
     linux   $kernelPrefix/linux priority=low vga=788 preseed/url=$preseedFull ---
-    echo 'Loading NetInstaller ramdisk...'
-    initrd  $kernelPrefix/initrd.gz
+    echo 'Loading NetInstaller ramdisk & hardware firmware...'
+    $initrdLine
 }
 
 menuentry 'Boot back into Windows (Cancel Install)' {
@@ -333,14 +389,12 @@ menuentry 'UEFI Firmware Settings (BIOS Setup)' {
 }
 "@
         $grubCfgPath = "${espLetter}:\debian-installer\amd64\grub\grub.cfg"
-        # Write UTF-8 without BOM (GRUB dislikes UTF-8 BOM!)
         [System.IO.File]::WriteAllText($grubCfgPath, ($grubCfgContent -replace "`r`n", "`n"), (New-Object System.Text.UTF8Encoding($false)))
         Write-Ok "Wrote $grubCfgPath (UTF-8, LF, no BOM)."
 
         # ── Register ONE-TIME UEFI Boot Entry (BootNext via bootsequence) ────
         Write-Info "Registering one-time UEFI boot entry ('Raksha OS 5.2 NetInstaller')..."
 
-        # Clean up any previous Raksha NetInstaller BCD entry we created
         if (Test-Path $StateFile) {
             try {
                 $prev = Get-Content $StateFile -Raw | ConvertFrom-Json
@@ -360,7 +414,6 @@ menuentry 'UEFI Firmware Settings (BIOS Setup)' {
             throw "Failed to set EFI path on BCD entry $guid."
         }
 
-        # Set ONE-TIME BootNext override — Windows Boot Manager remains the permanent default!
         & bcdedit.exe /set "{fwbootmgr}" bootsequence $guid | Out-Null
         if ($LASTEXITCODE -ne 0) {
             & bcdedit.exe /delete $guid /f 2>&1 | Out-Null
@@ -372,6 +425,7 @@ menuentry 'UEFI Firmware Settings (BIOS Setup)' {
             InstalledAt      = (Get-Date).ToString("o")
             BcdGuid          = $guid
             PayloadMode      = $payloadMode
+            FirmwareBundled  = (-not $NoFirmware)
             CreatedPartition = $createdPartition
             RepoRef          = $RepoRef
         } | ConvertTo-Json | Set-Content -Path $StateFile -Encoding UTF8
@@ -383,10 +437,10 @@ menuentry 'UEFI Firmware Settings (BIOS Setup)' {
         Write-Host "  RAKSHA OS 5.2 ZERO-USB NETINSTALLER IS ARMED FOR NEXT RESTART!" -ForegroundColor Green
         Write-Host "══════════════════════════════════════════════════════════════════════" -ForegroundColor Green
         Write-Host ""
+        Write-Host "  • Wi-Fi & Ethernet firmware pre-loaded (Intel, Realtek, MediaTek, Qualcomm, Broadcom)." -ForegroundColor White
         Write-Host "  • NO USB stick needed — works with UEFI Secure Boot ON." -ForegroundColor White
         Write-Host "  • One-time boot only: if you cancel, Windows boots back normally." -ForegroundColor Gray
-        Write-Host "  • IMPORTANT: Use RESTART (not Shut down) so Windows Fast Startup" -ForegroundColor Yellow
-        Write-Host "    does not lock your disk if you plan to dual-boot." -ForegroundColor Yellow
+        Write-Host "  • IMPORTANT: Use RESTART (not Shut down) so Windows Fast Startup doesn't lock disks." -ForegroundColor Yellow
         Write-Host "  • To undo later from Windows:" -ForegroundColor Gray
         Write-Host "      `$env:RAKSHA_CLEANUP='1'; irm $RawBase/netboot/install-from-windows-nousb.ps1 | iex" -ForegroundColor DarkCyan
         Write-Host ""
@@ -410,7 +464,6 @@ menuentry 'UEFI Firmware Settings (BIOS Setup)' {
     }
 }
 
-# Auto-run when executed directly or piped via `irm ... | iex`
 if ($MyInvocation.InvocationName -ne '.') {
     Invoke-RakshaNoUsbNetInst @args
 }

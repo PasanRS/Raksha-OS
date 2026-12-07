@@ -184,14 +184,14 @@ Service availability depends on the selected installation path. Some optional co
 <a id="installation"></a>
 ## 🚀 Installation
 
-Raksha offers **five installation paths** — including a tiny **~98 MB Kali-style Graphical NetInstaller USB** you can build straight from **Windows** (zero Rufus required!), a single-command Linux `curl` installer, and the full offline Live + Calamares ISO.
+Raksha offers **five installation paths** — including a **Kali-style Graphical NetInstaller** (with full Wi-Fi/Ethernet firmware pre-bundled) you can launch straight from **Windows** (USB or Zero-USB, no Rufus required!), a single-command Linux `curl` installer, and the full offline Live + Calamares ISO.
 
 <details open>
-<summary><b>Option A — Bootable NetInstaller from Windows or Linux (~98 MB, Kali-style, USB or Zero-USB, Secure Boot ready)</b></summary>
+<summary><b>Option A — Bootable NetInstaller from Windows or Linux (Kali-style, Wi-Fi Firmware Bundled, USB or Zero-USB, Secure Boot ready)</b></summary>
 
 <br/>
 
-Launch the interactive **Raksha OS 5.2 Graphical NetInstaller** (~98 MB download, **Microsoft UEFI Secure-Boot signed**, no 6 GB ISO or Rufus required!). Choose Wi-Fi/Ethernet, username, and disk layout (dual-boot beside Windows or full disk), and it automatically provisions **Raksha OS 5.2** (KDE, GRUB, 27-frame Plymouth, Ash, Sentry, and `rakshafetch` on Bash/Zsh) online via [`netboot/preseed.cfg`](netboot/preseed.cfg).
+Launch the interactive **Raksha OS 5.2 Graphical NetInstaller** (~570 MB with full Intel/Realtek/MediaTek/Qualcomm/Broadcom Wi-Fi &amp; Ethernet firmware pre-bundled, or ~98 MB with `-NoFirmware` for Ethernet/VMs — **Microsoft UEFI Secure-Boot signed**, no 6 GB ISO or Rufus required!). Choose Wi-Fi/Ethernet, username, and disk layout (dual-boot beside Windows or full disk), and it automatically provisions **Raksha OS 5.2** (KDE, GRUB, 27-frame Plymouth, Ash, Sentry, and `rakshafetch` on Bash/Zsh) online via [`netboot/preseed.cfg`](netboot/preseed.cfg).
 
 **1. Windows — Zero-USB Direct One-Time UEFI Boot (Run in Administrator PowerShell — NO USB stick needed!):**
 ```powershell
@@ -199,7 +199,7 @@ irm https://raw.githubusercontent.com/PasanRS/Raksha-OS/main/netboot/install-fro
 ```
 *(Sets a one-time UEFI `BootNext` entry — Windows Boot Manager stays untouched as default. Undo anytime with `$env:RAKSHA_CLEANUP='1'; irm https://raw.githubusercontent.com/PasanRS/Raksha-OS/main/netboot/install-from-windows-nousb.ps1 | iex`.)*
 
-**2. Windows — Bootable NetInstaller USB (plug in any FAT32 USB >= 256 MB, zero Rufus required):**
+**2. Windows — Bootable NetInstaller USB (plug in any FAT32 USB >= 1 GB, zero Rufus required):**
 ```powershell
 irm https://raw.githubusercontent.com/PasanRS/Raksha-OS/main/netboot/make-raksha-netusb.ps1 | iex
 ```
@@ -328,7 +328,7 @@ Read [the ISO package manifest](docs/ISO_PACKAGE_MANIFEST.md) and [the system bl
 | Executive Harness & Trinity | Source & systemd units included; loopback-only by default |
 | Native Sentry Watchdog | Integrated `sentry-watchdog.service` adapted from [Sentry V2](https://github.com/PasanRS/Sentry-V2) |
 | Fresh memory & privacy scrub | Zero maintainer credentials, personal memories, or pre-paired sessions shipped |
-| Bootable NetInstaller USB (`netboot/`) | ~98 MB Kali-style Graphical NetInstaller built directly from Windows PowerShell or Linux (`OVMF` Secure Boot verified) |
+| Bootable NetInstaller (`netboot/`) | Kali-style Graphical NetInstaller with full Wi-Fi/Ethernet firmware overlay, built from Windows (USB or Zero-USB) or Linux (`OVMF` Secure Boot verified) |
 | Terminal sigil &amp; Fastfetch | Tracked braille yantra sigil, `fastfetch` config, `rakshafetch` CLI, and interactive Bash/Zsh hook |
 | Online `curl` installer (`install.sh`) | Seamless auto-detect installer (Debian 13 full conversion, universal Linux cognitive layer, identity-only, ISO fetcher) |
 | Debian 13 network conversion | Dry-run-first converter targeting native Debian 13 (Trixie) with source fallback &amp; verified offline bundle support |

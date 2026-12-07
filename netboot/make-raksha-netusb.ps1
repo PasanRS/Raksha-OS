@@ -29,14 +29,16 @@ function Invoke-RakshaNetUSB {
         [string]$DriveLetter = $env:RAKSHA_USB_DRIVE,
         [string]$OutputFolder = $env:RAKSHA_NETUSB_OUT,
         [string]$RepoRef = $(if ($env:RAKSHA_REPO_REF) { $env:RAKSHA_REPO_REF } else { "main" }),
+        [switch]$NoFirmware = $(if ($env:RAKSHA_NO_FIRMWARE -eq "1" -or $env:RAKSHA_NO_FIRMWARE -eq "true") { $true } else { $false }),
         [switch]$SkipBackground
     )
 
     $ErrorActionPreference = "Stop"
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-    $DebianBase = "https://deb.debian.org/debian/dists/trixie/main/installer-amd64/current/images"
-    $RawBase    = "https://raw.githubusercontent.com/PasanRS/Raksha-OS/$RepoRef"
+    $DebianBase   = "https://deb.debian.org/debian/dists/trixie/main/installer-amd64/current/images"
+    $FirmwareBase = "https://cdimage.debian.org/cdimage/firmware/trixie/current"
+    $RawBase      = "https://raw.githubusercontent.com/PasanRS/Raksha-OS/$RepoRef"
 
     Write-Host ""
     Write-Host "  ██████╗  █████╗ ██╗  ██╗███████╗██╗  ██╗ █████╗      ██████╗ ███████╗" -ForegroundColor Cyan
@@ -157,8 +159,9 @@ function Invoke-RakshaNetUSB {
             throw "Drive ${cleanLetter}: is NOT a detected removable USB drive. Aborting to protect internal disks."
         }
 
-        if ($selected.FreeGB -lt 0.15 -and $selected.FileSystem -eq 'FAT32') {
-            throw "Drive ${cleanLetter}: needs at least 150 MB of free space."
+        $minFreeGB = if ($NoFirmware) { 0.15 } else { 0.65 }
+        if ($selected.FreeGB -lt $minFreeGB -and $selected.FileSystem -eq 'FAT32') {
+            throw "Drive ${cleanLetter}: needs at least $([math]::Round($minFreeGB * 1024)) MB of free space."
         }
 
         if ($selected.FileSystem -ne 'FAT32') {
@@ -203,28 +206,45 @@ function Invoke-RakshaNetUSB {
         }
 
         $manifest = @(
-            @{ Rel = "netboot/gtk/debian-installer/amd64/bootnetx64.efi"; Dest = "EFI\BOOT\BOOTX64.EFI";                        Desc = "UEFI Secure Boot Shim (1.0 MB)" },
-            @{ Rel = "netboot/gtk/debian-installer/amd64/grubx64.efi";    Dest = "EFI\BOOT\grubx64.efi";                        Desc = "Signed GRUB2 Bootloader (2.3 MB)" },
-            @{ Rel = "netboot/gtk/debian-installer/amd64/grub/font.pf2";  Dest = "debian-installer\amd64\grub\font.pf2";        Desc = "GRUB Unicode Font (5 KB)" },
-            @{ Rel = "netboot/gtk/debian-installer/amd64/linux";          Dest = "debian-installer\amd64\linux";                Desc = "Debian 13 Kernel (12 MB)" },
-            @{ Rel = "netboot/gtk/debian-installer/amd64/initrd.gz";      Dest = "debian-installer\amd64\initrd.gz";            Desc = "Graphical NetInstaller Initrd (83 MB)" }
+            @{ Url = "$DebianBase/netboot/gtk/debian-installer/amd64/bootnetx64.efi"; HashKey = "netboot/gtk/debian-installer/amd64/bootnetx64.efi"; Dest = "EFI\BOOT\BOOTX64.EFI";                        Desc = "UEFI Secure Boot Shim (1.0 MB)" },
+            @{ Url = "$DebianBase/netboot/gtk/debian-installer/amd64/grubx64.efi";    HashKey = "netboot/gtk/debian-installer/amd64/grubx64.efi";    Dest = "EFI\BOOT\grubx64.efi";                        Desc = "Signed GRUB2 Bootloader (2.3 MB)" },
+            @{ Url = "$DebianBase/netboot/gtk/debian-installer/amd64/grub/font.pf2";  HashKey = "netboot/gtk/debian-installer/amd64/grub/font.pf2";  Dest = "debian-installer\amd64\grub\font.pf2";        Desc = "GRUB Unicode Font (5 KB)" },
+            @{ Url = "$DebianBase/netboot/gtk/debian-installer/amd64/linux";          HashKey = "netboot/gtk/debian-installer/amd64/linux";          Dest = "debian-installer\amd64\linux";                Desc = "Debian 13 Kernel (12 MB)" },
+            @{ Url = "$DebianBase/netboot/gtk/debian-installer/amd64/initrd.gz";      HashKey = "netboot/gtk/debian-installer/amd64/initrd.gz";      Dest = "debian-installer\amd64\initrd.gz";            Desc = "Graphical NetInstaller Initrd (83 MB)" }
         )
+
+        if (-not $NoFirmware) {
+            Write-Info "Fetching official Debian 13 non-free hardware firmware SHA256SUMS..."
+            $fwSumsFile = Join-Path $stageDir "FIRMWARE_SHA256SUMS"
+            Get-RemoteFile -Url "$FirmwareBase/SHA256SUMS" -Destination $fwSumsFile
+            foreach ($line in (Get-Content $fwSumsFile)) {
+                if ($line -match '^([0-9a-fA-F]{64})\s+(\S+)$') {
+                    $expectedHashes["fw:" + $matches[2].Trim()] = $matches[1].ToLower()
+                }
+            }
+            $manifest += @{
+                Url     = "$FirmwareBase/firmware.cpio.gz"
+                HashKey = "fw:firmware.cpio.gz"
+                Dest    = "debian-installer\amd64\firmware.cpio.gz"
+                Desc    = "Official Wi-Fi/Ethernet Hardware Firmware Bundle (~474 MB)"
+            }
+        }
 
         $idx = 0
         foreach ($item in $manifest) {
             $idx++
-            $rel = $item.Rel
-            if (-not $expectedHashes.ContainsKey($rel)) {
-                throw "Missing expected SHA-256 entry for $rel in Debian SHA256SUMS."
+            $key = $item.HashKey
+            if (-not $expectedHashes.ContainsKey($key)) {
+                throw "Missing expected SHA-256 entry for $key."
             }
-            $tmpPath = Join-Path $stageDir ($rel -replace '/', '\')
+            $tmpPath = Join-Path $stageDir ("dl-" + $idx + "-" + (Split-Path -Leaf $item.Dest))
             Write-Info "[$idx/$($manifest.Count)] Downloading $($item.Desc)..."
-            Get-RemoteFile -Url "$DebianBase/$rel" -Destination $tmpPath
+            Get-RemoteFile -Url $item.Url -Destination $tmpPath
 
             $actual = (Get-FileHash -Path $tmpPath -Algorithm SHA256).Hash.ToLower()
-            $expect = $expectedHashes[$rel]
+            $expect = $expectedHashes[$key]
             if ($actual -ne $expect) {
-                throw "SHA-256 verification FAILED for $rel! Expected $expect, got $actual."
+                throw "SHA-256 verification FAILED for $($item.Desc)! Expected $expect, got $actual."
             }
             Write-Ok "Verified SHA-256: $(Split-Path -Leaf $item.Dest)"
 
@@ -234,6 +254,7 @@ function Invoke-RakshaNetUSB {
                 New-Item -ItemType Directory -Path $finalDir -Force | Out-Null
             }
             Copy-Item -Path $tmpPath -Destination $finalPath -Force
+            Remove-Item -Path $tmpPath -Force -ErrorAction SilentlyContinue
         }
 
         # ── Download Raksha OS GRUB NetInstaller menu & splash artwork ───────

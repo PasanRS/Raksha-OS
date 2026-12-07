@@ -13,12 +13,15 @@ main() {
     set -Eeuo pipefail
 
     local DEBIAN_BASE="https://deb.debian.org/debian/dists/trixie/main/installer-amd64/current/images"
+    local FIRMWARE_BASE="https://cdimage.debian.org/cdimage/firmware/trixie/current"
     local REPO_REF="main"
+    local NO_FIRMWARE=false
     local TARGET_DIR=""
 
     while (($#)); do
         case "$1" in
             --ref) REPO_REF=${2:?missing ref}; shift 2 ;;
+            --no-firmware) NO_FIRMWARE=true; shift ;;
             -h|--help)
                 cat <<'EOF'
 Usage:
@@ -81,8 +84,26 @@ EOF
             exit 1
         }
         cp "$tmpf" "${TARGET_DIR}/${dest}"
+        rm -f "$tmpf"
         echo "[  ok  ] Verified & installed ${dest}"
     done
+
+    if [[ "$NO_FIRMWARE" == false ]]; then
+        echo "[raksha-netusb] Downloading official Wi-Fi/Ethernet hardware firmware bundle (~474 MB)..."
+        curl -fsSL --retry 4 "${FIRMWARE_BASE}/SHA256SUMS" -o "${WORK_DIR}/FW_SHA256SUMS"
+        expected=$(awk '$2 == "firmware.cpio.gz" {print $1; exit}' "${WORK_DIR}/FW_SHA256SUMS")
+        [[ -n "$expected" ]] || { echo "ERROR: Missing hash for firmware.cpio.gz" >&2; exit 1; }
+        tmpf="${WORK_DIR}/firmware.cpio.gz"
+        curl -fL --retry 4 --progress-bar "${FIRMWARE_BASE}/firmware.cpio.gz" -o "$tmpf"
+        actual=$(sha256_of "$tmpf")
+        [[ "$actual" == "$expected" ]] || {
+            echo "ERROR: SHA-256 mismatch for firmware.cpio.gz (expected ${expected}, got ${actual})" >&2
+            exit 1
+        }
+        cp "$tmpf" "${TARGET_DIR}/debian-installer/amd64/firmware.cpio.gz"
+        rm -f "$tmpf"
+        echo "[  ok  ] Verified & installed debian-installer/amd64/firmware.cpio.gz"
+    fi
 
     echo "[raksha-netusb] Installing Raksha OS GRUB NetInstaller menu & splash..."
     curl -fsSL --retry 4 "${RAW_BASE}/netboot/grub.cfg" -o "${TARGET_DIR}/debian-installer/amd64/grub/grub.cfg"
