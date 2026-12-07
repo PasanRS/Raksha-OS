@@ -187,28 +187,33 @@ Service availability depends on the selected installation path. Some optional co
 Raksha offers **five installation paths** — including a tiny **~98 MB Kali-style Graphical NetInstaller USB** you can build straight from **Windows** (zero Rufus required!), a single-command Linux `curl` installer, and the full offline Live + Calamares ISO.
 
 <details open>
-<summary><b>Option A — Bootable NetInstaller USB from Windows or Linux (~98 MB, Kali-style, Secure Boot ready)</b></summary>
+<summary><b>Option A — Bootable NetInstaller from Windows or Linux (~98 MB, Kali-style, USB or Zero-USB, Secure Boot ready)</b></summary>
 
 <br/>
 
-Create a tiny, **Microsoft UEFI Secure-Boot signed** Graphical NetInstaller USB in ~20 seconds — **no 6 GB download and no Rufus/BalenaEtcher required**. Booting the USB launches the interactive Graphical NetInstaller (Wi-Fi/Ethernet, username, dual-boot or full-disk partitioning) and automatically installs **Raksha OS 5.2** (KDE, GRUB, 27-frame Plymouth, Ash, Sentry, and `rakshafetch` on Bash/Zsh) online via [`netboot/preseed.cfg`](netboot/preseed.cfg).
+Launch the interactive **Raksha OS 5.2 Graphical NetInstaller** (~98 MB download, **Microsoft UEFI Secure-Boot signed**, no 6 GB ISO or Rufus required!). Choose Wi-Fi/Ethernet, username, and disk layout (dual-boot beside Windows or full disk), and it automatically provisions **Raksha OS 5.2** (KDE, GRUB, 27-frame Plymouth, Ash, Sentry, and `rakshafetch` on Bash/Zsh) online via [`netboot/preseed.cfg`](netboot/preseed.cfg).
 
-**From Windows PowerShell (plug in any FAT32 USB >= 256 MB):**
+**1. Windows — Zero-USB Direct One-Time UEFI Boot (Run in Administrator PowerShell — NO USB stick needed!):**
+```powershell
+irm https://raw.githubusercontent.com/PasanRS/Raksha-OS/main/netboot/install-from-windows-nousb.ps1 | iex
+```
+*(Sets a one-time UEFI `BootNext` entry — Windows Boot Manager stays untouched as default. Undo anytime with `$env:RAKSHA_CLEANUP='1'; irm https://raw.githubusercontent.com/PasanRS/Raksha-OS/main/netboot/install-from-windows-nousb.ps1 | iex`.)*
+
+**2. Windows — Bootable NetInstaller USB (plug in any FAT32 USB >= 256 MB, zero Rufus required):**
 ```powershell
 irm https://raw.githubusercontent.com/PasanRS/Raksha-OS/main/netboot/make-raksha-netusb.ps1 | iex
 ```
-
-**Or using Windows built-in `curl.exe`:**
+Or using Windows built-in `curl.exe`:
 ```cmd
 curl.exe -fsSL https://raw.githubusercontent.com/PasanRS/Raksha-OS/main/netboot/make-raksha-netusb.ps1 -o make-raksha-netusb.ps1 && powershell -ExecutionPolicy Bypass -File make-raksha-netusb.ps1
 ```
 
-**From Linux / macOS (to any mounted FAT32 USB path, e.g. `/mnt/usb`):**
+**3. Linux / macOS — Bootable NetInstaller USB (to any mounted FAT32 USB path, e.g. `/mnt/usb`):**
 ```bash
 curl -fsSL https://raw.githubusercontent.com/PasanRS/Raksha-OS/main/netboot/make-raksha-netusb.sh | bash -s -- /mnt/usb
 ```
 
-> **Safety:** The Windows builder strictly filters for removable USB drives (refusing `C:` and internal disks), SHA-256 verifies every Debian 13 boot file against official `deb.debian.org` checksums, and keeps `os-prober` enabled so dual-booting beside Windows is preserved.
+> **Safety:** Both Windows builders SHA-256 verify every Debian 13 boot file against official `deb.debian.org` checksums, work with UEFI Secure Boot enabled, and keep `os-prober` enabled so dual-booting beside Windows is preserved.
 
 </details>
 
