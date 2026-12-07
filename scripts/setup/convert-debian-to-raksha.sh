@@ -38,7 +38,7 @@ Options:
   --apply                 Perform the conversion (default: dry-run only).
   --source-dir PATH       Use an existing Raksha-OS checkout.
   --repo-url URL          Repository to clone when --source-dir is omitted.
-  --ref REF               Git branch, tag, or commit (default: master).
+  --ref REF               Git branch, tag, or commit (default: main).
   --expected-commit SHA   Require the source tree to be this full commit SHA.
   --user USER             Desktop owner account (default: SUDO_USER or raksha).
   --root PATH             Convert an offline/alternate Debian root.
@@ -152,6 +152,11 @@ required_source=(
     config/onboarding/raksha-welcome.desktop
     systemd/raksha-firstboot.service
     scripts/setup/install-raksha-sentry.sh
+    scripts/setup/install-raksha-fetch.sh
+    overlay/usr/share/raksha/raksha_sigil.txt
+    overlay/etc/raksha/fastfetch.jsonc
+    overlay/usr/local/bin/rakshafetch
+    overlay/etc/profile.d/raksha-fetch.sh
     systemd/sentry-watchdog.service
     src/sentry/watchdog.sh
     src/sentry/notify.sh
@@ -196,13 +201,15 @@ if [[ "$apply" == false ]]; then
     log "Source commit: $source_commit"
     log "Source has uncommitted changes: $source_dirty"
     log "Target: ${target_root:-/} (Debian 13)"
-    log "Would install Raksha identity, KDE, Discover, GRUB, Plymouth, SDDM, Sentry, and canonical configuration"
+    log "Would install Raksha identity, KDE, Discover, GRUB, Plymouth, SDDM, Fastfetch sigil, Sentry, and canonical configuration"
     if [[ "$skip_runtime" == true ]]; then
         log "Runtime explicitly skipped; Ash and Gemma 4 would not be installed"
     elif [[ -n "$runtime_bundle" ]]; then
         log "Would install verified runtime override: $runtime_bundle"
-    else
+    elif [[ -f "$source_dir/artifacts/raksha-runtime/parts.sha256" ]]; then
         log "Would pull and install the repository-owned Ash runtime and Gemma 4 artifact"
+    else
+        log "Would install the Ash cognitive stack (core, Harness, Dashboard, Reflexes) from repository source"
     fi
     log "No files or packages were changed. Re-run with --apply when ready."
     exit 0
@@ -359,40 +366,52 @@ if [[ "$refresh_boot" == true ]]; then
     fi
 fi
 
+log "Installing Raksha terminal identity (fastfetch + braille sigil + Bash/Zsh hook)"
+fetch_args=(--source-dir "$source_dir" --user "$target_user")
+[[ -z "$target_root" ]] || fetch_args+=(--root "$target_root")
+[[ "$skip_packages" == true ]] && fetch_args+=(--no-pkg-install)
+bash "$source_dir/scripts/setup/install-raksha-fetch.sh" "${fetch_args[@]}"
+
+runtime_mode="skipped"
 if [[ "$skip_runtime" != true && -z "$runtime_bundle" ]]; then
     artifact_dir="$source_dir/artifacts/raksha-runtime"
-    [[ -f "$artifact_dir/parts.sha256" ]] || fail "Repository runtime artifact has no parts.sha256"
-    [[ -f "$artifact_dir/bundle.sha256" ]] || fail "Repository runtime artifact has no bundle.sha256"
-    command -v zstd >/dev/null 2>&1 || fail "zstd is required to unpack the Raksha runtime"
+    if [[ -f "$artifact_dir/parts.sha256" && -f "$artifact_dir/bundle.sha256" ]]; then
+        command -v zstd >/dev/null 2>&1 || fail "zstd is required to unpack the Raksha runtime"
 
-    if git -C "$source_dir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-        command -v git-lfs >/dev/null 2>&1 || command -v git >/dev/null 2>&1 || \
-            fail "git-lfs is required to acquire the repository runtime"
-        log "Acquiring repository-owned Ash and Gemma 4 payload through Git LFS"
-        git -C "$source_dir" lfs pull --include='artifacts/raksha-runtime/*.part-*' --exclude=''
+        if git -C "$source_dir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+            command -v git-lfs >/dev/null 2>&1 || command -v git >/dev/null 2>&1 || \
+                fail "git-lfs is required to acquire the repository runtime"
+            log "Acquiring repository-owned Ash and Gemma 4 payload through Git LFS"
+            git -C "$source_dir" lfs pull --include='artifacts/raksha-runtime/*.part-*' --exclude=''
+        fi
+
+        log "Verifying every repository runtime part"
+        (cd "$artifact_dir" && sha256sum -c parts.sha256)
+        mapfile -t runtime_parts < <(find "$artifact_dir" -maxdepth 1 -type f \
+            -name 'raksha-runtime.tar.zst.part-*' -print | sort)
+        (( ${#runtime_parts[@]} > 0 )) || fail "Repository runtime has no payload parts"
+
+        runtime_work_dir=$(mktemp -d -t raksha-runtime.XXXXXXXX)
+        runtime_archive="$runtime_work_dir/raksha-runtime.tar.zst"
+        for part in "${runtime_parts[@]}"; do
+            cat -- "$part" >> "$runtime_archive"
+        done
+        (cd "$runtime_work_dir" && sha256sum -c "$artifact_dir/bundle.sha256")
+
+        install -d -m 0700 "$runtime_work_dir/extracted"
+        tar --zstd -xf "$runtime_archive" -C "$runtime_work_dir/extracted"
+        runtime_bundle=$(find "$runtime_work_dir/extracted" -mindepth 1 -maxdepth 1 \
+            -type d -exec test -x '{}/INSTALL.sh' \; -print -quit)
+        [[ -n "$runtime_bundle" ]] || fail "Verified runtime archive contains no executable INSTALL.sh"
+        runtime_mode="bundle"
+    else
+        runtime_mode="source"
     fi
-
-    log "Verifying every repository runtime part"
-    (cd "$artifact_dir" && sha256sum -c parts.sha256)
-    mapfile -t runtime_parts < <(find "$artifact_dir" -maxdepth 1 -type f \
-        -name 'raksha-runtime.tar.zst.part-*' -print | sort)
-    (( ${#runtime_parts[@]} > 0 )) || fail "Repository runtime has no payload parts"
-
-    runtime_work_dir=$(mktemp -d -t raksha-runtime.XXXXXXXX)
-    runtime_archive="$runtime_work_dir/raksha-runtime.tar.zst"
-    for part in "${runtime_parts[@]}"; do
-        cat -- "$part" >> "$runtime_archive"
-    done
-    (cd "$runtime_work_dir" && sha256sum -c "$artifact_dir/bundle.sha256")
-
-    install -d -m 0700 "$runtime_work_dir/extracted"
-    tar --zstd -xf "$runtime_archive" -C "$runtime_work_dir/extracted"
-    runtime_bundle=$(find "$runtime_work_dir/extracted" -mindepth 1 -maxdepth 1 \
-        -type d -exec test -x '{}/INSTALL.sh' \; -print -quit)
-    [[ -n "$runtime_bundle" ]] || fail "Verified runtime archive contains no executable INSTALL.sh"
+elif [[ "$skip_runtime" != true && -n "$runtime_bundle" ]]; then
+    runtime_mode="bundle"
 fi
 
-if [[ "$skip_runtime" != true ]]; then
+if [[ "$runtime_mode" == "bundle" ]]; then
     runtime_bundle=$(cd -- "$runtime_bundle" && pwd)
     [[ -x "$runtime_bundle/INSTALL.sh" ]] || fail "Runtime bundle has no executable INSTALL.sh"
     [[ -f "$runtime_bundle/manifest.sha256" ]] || fail "Runtime bundle has no manifest.sha256"
@@ -405,6 +424,24 @@ if [[ "$skip_runtime" != true ]]; then
     if [[ -z "$target_root" ]]; then
         systemctl enable raksha-firstboot.service >/dev/null
     fi
+elif [[ "$runtime_mode" == "source" ]]; then
+    log "No local Git LFS runtime archive present; installing Ash cognitive stack directly from repository source"
+    REPO_DIR="$source_dir" ASH_USER="$target_user" bash "$source_dir/scripts/install-ash-runtime.sh"
+    for unit in /etc/systemd/system/ash-*.service /etc/systemd/system/raksha-*.service; do
+        [[ -f "$unit" ]] || continue
+        sed -i \
+            -e "s|^User=raksha$|User=$target_user|g" \
+            -e "s|^Group=raksha$|Group=$target_user|g" \
+            -e "s|/home/raksha|/home/$target_user|g" "$unit"
+    done
+    if [[ -z "$target_root" ]]; then
+        systemctl daemon-reload
+        if [[ "$start_runtime" == true ]]; then
+            systemctl restart raksha-harness.service raksha-dashboard.service 2>/dev/null || true
+        fi
+    fi
+    install -d -m 0755 "$target_root/var/lib/raksha"
+    touch "$target_root/var/lib/raksha/installed"
 fi
 
 log "Installing the native Raksha Sentry watchdog"
@@ -425,16 +462,19 @@ source_dirty=$source_dirty
 source_repository=$source_repository
 target_user=$target_user
 backup_dir=${backup_dir#"$target_root"}
-runtime_bundle_installed=$([[ "$skip_runtime" != true ]] && echo true || echo false)
+runtime_mode=$runtime_mode
+runtime_bundle_installed=$([[ "$runtime_mode" == "bundle" ]] && echo true || echo false)
 EOF
 chmod 0644 "$state_dir/conversion-state"
 
 grep -Fqx 'PRETTY_NAME="Raksha OS 5.2.0"' "$target_root/usr/lib/os-release" || fail "Raksha identity verification failed"
 [[ -f "$target_root/usr/share/plasma/look-and-feel/org.raksha.desktop/metadata.json" ]] || fail "Plasma branding verification failed"
 [[ -f "$target_root/usr/share/applications/org.kde.discover.desktop" ]] || fail "Discover launcher verification failed"
+[[ -f "$target_root/usr/share/raksha/raksha_sigil.txt" ]] || fail "Raksha sigil verification failed"
+[[ -x "$target_root/usr/local/bin/rakshafetch" ]] || fail "rakshafetch verification failed"
 python3 "$source_dir/scripts/config/validate-raksha-config.py" "$target_root/etc/raksha/config.yaml"
 
-if [[ "$skip_runtime" != true ]]; then
+if [[ "$runtime_mode" == "bundle" ]]; then
     model="$target_root/home/$target_user/llama.cpp/models/gemma-4-E2B_q4_0-it.gguf"
     [[ -f "$model" ]] || fail "Gemma 4 verification failed: model is missing"
     [[ $(stat -c %s "$model") == 3349516256 ]] || fail "Gemma 4 verification failed: unexpected size"
@@ -447,8 +487,10 @@ fi
 log "Raksha conversion foundation installed successfully"
 log "Backup: ${backup_dir#"$target_root"}"
 log "A reboot is required to enter the Raksha-branded desktop and boot path"
-if [[ "$skip_runtime" == true ]]; then
+if [[ "$runtime_mode" == "skipped" ]]; then
     log "Ash runtime was explicitly skipped"
+elif [[ "$runtime_mode" == "source" ]]; then
+    log "Ash core, Harness, Dashboard, Reflexes, Sentry, and rakshafetch installed from source"
 else
     log "Ash, Harness and the verified Gemma 4 model are installed; WhatsApp pairing is offered at first KDE login"
 fi

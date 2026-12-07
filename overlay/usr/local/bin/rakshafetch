@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Raksha OS Sovereign Identity Fetch
+# Displays the Raksha braille yantra sigil alongside live system telemetry.
+set -euo pipefail
+
+USER_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/fastfetch/config.jsonc"
+SYS_CONFIG="/etc/raksha/fastfetch.jsonc"
+
+find_sigil() {
+    local candidate
+    for candidate in \
+        "${XDG_CONFIG_HOME:-$HOME/.config}/raksha_sigil.txt" \
+        "/usr/share/raksha/raksha_sigil.txt"; do
+        if [[ -r "$candidate" ]]; then
+            printf '%s\n' "$candidate"
+            return 0
+        fi
+    done
+    return 1
+}
+
+SIGIL="$(find_sigil || true)"
+
+if command -v fastfetch >/dev/null 2>&1; then
+    if [[ -r "$USER_CONFIG" ]]; then
+        exec fastfetch --config "$USER_CONFIG" "$@"
+    elif [[ -r "$SYS_CONFIG" ]]; then
+        exec fastfetch --config "$SYS_CONFIG" "$@"
+    elif [[ -n "$SIGIL" ]]; then
+        exec fastfetch --logo "$SIGIL" --logo-padding-top 1 --logo-padding-left 2 "$@"
+    else
+        exec fastfetch "$@"
+    fi
+fi
+
+# Graceful fallback if fastfetch binary is not installed
+if [[ -n "$SIGIL" ]]; then
+    printf '\n'
+    sed 's/^/  /' "$SIGIL"
+    printf '\n'
+fi
+printf '  OS:     Raksha OS 5.2 (Sovereign Core) %s\n' "$(uname -m)"
+printf '  Host:   %s\n' "$(hostname 2>/dev/null || echo unknown)"
+printf '  Kernel: %s %s\n' "$(uname -s)" "$(uname -r)"
+printf '  Shell:  %s\n' "${SHELL:-/bin/bash}"

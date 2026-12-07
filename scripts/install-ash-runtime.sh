@@ -46,12 +46,17 @@ log "  ✓ directories created"
 # ── 2. Copy Ash core ────────────────────────────────────────────────────────
 log "[2/10] Installing Ash core..."
 cp "${REPO_DIR}/src/ash/agent-loop.py"  /usr/local/lib/ash/
+cp "${REPO_DIR}/src/ash/memory-consolidate.py" /usr/local/lib/ash/ 2>/dev/null || true
+cp "${REPO_DIR}/src/ash/heartbeat.py"    /usr/local/lib/ash/ 2>/dev/null || true
 cp "${REPO_DIR}/src/ash/ash"            /usr/local/bin/raksha-ash
 cp "${REPO_DIR}/src/ash/ash-heartbeat"  /usr/local/bin/ash-heartbeat  2>/dev/null || true
 cp "${REPO_DIR}/src/ash/ash-memory"     /usr/local/bin/ash-memory     2>/dev/null || true
 cp "${REPO_DIR}/src/ash/ash-status"     /usr/local/bin/ash-status     2>/dev/null || true
 cp "${REPO_DIR}/src/ash/ash-talk"       /usr/local/bin/ash-talk       2>/dev/null || true
-chmod +x /usr/local/bin/raksha-ash /usr/local/bin/ash-heartbeat 2>/dev/null || true
+cp "${REPO_DIR}/src/chats/raksha-chat"  /usr/local/bin/raksha-chat    2>/dev/null || true
+chmod +x /usr/local/bin/raksha-ash /usr/local/bin/ash-heartbeat \
+         /usr/local/bin/ash-memory /usr/local/bin/ash-status \
+         /usr/local/bin/ash-talk /usr/local/bin/raksha-chat 2>/dev/null || true
 log "  ✓ Ash core installed"
 
 # ── 3. Copy reflexes ────────────────────────────────────────────────────────
@@ -81,12 +86,16 @@ log "  ✓ Harness installed"
 # ── 5. Install Dashboard ────────────────────────────────────────────────────
 log "[5/10] Installing Dashboard..."
 cp "${REPO_DIR}/src/dashboard/main.py" "${DASH_DIR}/"
+if [ -d "${REPO_DIR}/src/dashboard/templates" ]; then
+  mkdir -p "${DASH_DIR}/templates"
+  cp -r "${REPO_DIR}/src/dashboard/templates"/* "${DASH_DIR}/templates/"
+fi
 
 if [ ! -f "${DASH_DIR}/venv/bin/python" ]; then
   log "  Creating Dashboard venv..."
   python3 -m venv "${DASH_DIR}/venv"
   "${DASH_DIR}/venv/bin/pip" install --quiet \
-    "fastapi>=0.115" "uvicorn[standard]>=0.32" "httpx>=0.28" "psutil>=6.0"
+    "fastapi>=0.115" "uvicorn[standard]>=0.32" "httpx>=0.28" "psutil>=6.0" "jinja2>=3.1"
   log "  ✓ Dashboard venv created"
 else
   log "  ✓ Dashboard venv already exists"
@@ -123,11 +132,14 @@ if [ -d "${PIPER_SRC}/espeak-ng-data" ]; then
 fi
 
 if [ ! -f "${OPT_BASE}/voice/venv/bin/python" ]; then
-  log "  Creating Voice venv..."
-  python3 -m venv "${OPT_BASE}/voice/venv"
-  "${OPT_BASE}/voice/venv/bin/pip" install --quiet \
-    "faster-whisper>=1.0" "sounddevice>=0.4" "numpy>=1.24" "pynput>=1.7"
-  log "  ✓ Voice venv created"
+  log "  Creating Voice venv (optional)..."
+  if python3 -m venv "${OPT_BASE}/voice/venv" && \
+     "${OPT_BASE}/voice/venv/bin/pip" install --quiet \
+       "faster-whisper>=1.0" "sounddevice>=0.4" "numpy>=1.24" "pynput>=1.7"; then
+    log "  ✓ Voice venv created"
+  else
+    log "  ⚠ Optional voice venv dependencies skipped (install portaudio19-dev to enable voice)"
+  fi
 else
   log "  ✓ Voice venv already exists"
 fi
@@ -155,13 +167,19 @@ if [ -f "${REPO_DIR}/config/ash/SOUL.md" ]; then
   cp "${REPO_DIR}/config/ash/SOUL.md"   "${ASH_HOME}/identity/"
   log "  ✓ SOUL.md"
 fi
-if [ -f "${REPO_DIR}/config/ash/USER.md" ]; then
+if [ -f "${REPO_DIR}/config/ash/USER.md" ] && [ ! -f "${ASH_HOME}/identity/USER.md" ]; then
   cp "${REPO_DIR}/config/ash/USER.md"   "${ASH_HOME}/identity/"
   log "  ✓ USER.md"
+elif [ -f "${REPO_DIR}/config/ash/USER.md.example" ] && [ ! -f "${ASH_HOME}/identity/USER.md" ]; then
+  cp "${REPO_DIR}/config/ash/USER.md.example" "${ASH_HOME}/identity/USER.md"
+  log "  ✓ USER.md (from template)"
 fi
-if [ -f "${REPO_DIR}/config/ash/MEMORY.md" ]; then
+if [ -f "${REPO_DIR}/config/ash/MEMORY.md" ] && [ ! -f "${ASH_HOME}/memory/MEMORY.md" ]; then
   cp "${REPO_DIR}/config/ash/MEMORY.md" "${ASH_HOME}/memory/"
   log "  ✓ MEMORY.md"
+elif [ -f "${REPO_DIR}/config/ash/MEMORY.md.example" ] && [ ! -f "${ASH_HOME}/memory/MEMORY.md" ]; then
+  cp "${REPO_DIR}/config/ash/MEMORY.md.example" "${ASH_HOME}/memory/MEMORY.md"
+  log "  ✓ MEMORY.md (from template)"
 fi
 
 # Write clean .env (no Honcho, no real API keys — user fills in)

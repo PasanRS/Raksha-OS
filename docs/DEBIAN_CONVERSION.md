@@ -1,10 +1,12 @@
 # Converting Debian 13 into Raksha OS
 
 `scripts/setup/convert-debian-to-raksha.sh` turns a native Debian 13 (trixie)
-installation into the Raksha OS foundation. It installs the tracked Raksha
-identity, KDE presentation, Discover integration, GRUB/Plymouth/SDDM branding,
-canonical Raksha configuration, desktop applications, and the local tools used
-by Raksha and Ash. The maintained package set lives in
+installation into the Raksha OS foundation (and is also invoked automatically
+by the top-level online installer `install.sh` on native Debian 13 hosts). It
+installs the tracked Raksha identity, KDE presentation, Discover integration,
+GRUB/Plymouth/SDDM branding, `rakshafetch` braille sigil on Bash/Zsh, canonical
+Raksha configuration, desktop applications, and the local tools used by Raksha
+and Ash. The maintained package set lives in
 `config/install/debian13-packages.txt`; the converter checks the complete set
 with APT before installing it.
 

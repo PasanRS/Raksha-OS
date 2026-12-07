@@ -10,3 +10,12 @@ alias status='systemctl list-timers --all | grep ash'
 alias capture='DISPLAY=:0 python3 /usr/local/lib/ash/tools/computer_use.py capture'
 alias ocr='DISPLAY=:0 python3 /usr/local/lib/ash/tools/computer_use.py ocr'
 alias detect='DISPLAY=:0 python3 /usr/local/lib/ash/tools/computer_use.py detect'
+
+# >>> Raksha OS Identity Fetch >>>
+if [[ $- == *i* ]] && [[ -t 1 ]] && [[ -z "${RAKSHA_FETCH_SHOWN:-}" ]] && [[ -z "${RAKSHA_NO_FETCH:-}" ]]; then
+    if command -v rakshafetch >/dev/null 2>&1; then
+        export RAKSHA_FETCH_SHOWN=1
+        rakshafetch
+    fi
+fi
+# <<< Raksha OS Identity Fetch <<<

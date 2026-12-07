@@ -1,0 +1,40 @@
+{
+    "$schema": "https://raw.githubusercontent.com/PasanRS/Raksha-OS/main/fastfetch/json_schema.json",
+    "logo": {
+        "type": "file",
+        "source": "/usr/share/raksha/raksha_sigil.txt",
+        "padding": {
+            "top": 1,
+            "left": 2
+        }
+    },
+    "modules": [
+        {
+            "type": "custom",
+            "key": "OS",
+            "format": "Raksha OS 5.2 (Sovereign Core) x86_64"
+        },
+        "host",
+        "kernel",
+        "uptime",
+        "packages",
+        "shell",
+        "display",
+        "de",
+        "wm",
+        "wmtheme",
+        "theme",
+        "icons",
+        "font",
+        "cursor",
+        "terminal",
+        "cpu",
+        "gpu",
+        "memory",
+        "swap",
+        "disk",
+        "localip",
+        "battery",
+        "locale"
+    ]
+}

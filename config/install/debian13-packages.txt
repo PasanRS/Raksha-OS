@@ -136,6 +136,7 @@ apparmor-utils
 auditd
 acl
 htop
+fastfetch
 iotop
 tree
 screen

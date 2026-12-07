@@ -184,10 +184,38 @@ Service availability depends on the selected installation path. Some optional co
 <a id="installation"></a>
 ## 🚀 Installation
 
-Raksha currently offers **three installation paths**. Choose the one that fits your target machine.
+Raksha offers **four installation paths** — from a single-command online `curl` installer to a bare-metal Live + Calamares USB.
 
 <details open>
-<summary><b>Option A — Bootable Raksha OS v5.2.0 Live USB + Calamares (Recommended)</b></summary>
+<summary><b>Option A — Seamless Online Installer (<code>curl</code>, any Linux host)</b></summary>
+
+<br/>
+
+[`install.sh`](install.sh) automatically detects your Linux distribution and installs the right stack seamlessly — **including the Raksha braille sigil &amp; `fastfetch` identity (`rakshafetch`) on Bash &amp; Zsh**:
+
+- **Native Debian 13 (Trixie):** full Raksha OS conversion (KDE Plasma branding, GRUB, 27-frame Plymouth, SDDM, canonical config, Ash cognitive stack, Sentry watchdog, and `rakshafetch` on Bash/Zsh).
+- **Ubuntu, Debian 12, Arch, Fedora, Kali, openSUSE, Alpine:** installs the universal Raksha Cognitive &amp; Identity Layer (`rakshafetch` + braille sigil on Bash/Zsh, wallpapers, canonical config, Ash CLI + Harness + Dashboard, and Sentry watchdog) without touching your host bootloader or desktop packages.
+
+```bash
+# Seamless auto-detect install (Debian 13 full conversion OR universal Linux layer):
+curl -fsSL https://raw.githubusercontent.com/PasanRS/Raksha-OS/main/install.sh | sudo bash
+
+# Preview what will be installed first (non-mutating dry run):
+curl -fsSL https://raw.githubusercontent.com/PasanRS/Raksha-OS/main/install.sh | bash -s -- --dry-run
+
+# Install ONLY the Raksha braille sigil + fastfetch identity on Bash & Zsh:
+curl -fsSL https://raw.githubusercontent.com/PasanRS/Raksha-OS/main/install.sh | bash -s -- --identity-only
+
+# Download, verify SHA-256, and reassemble the v5.2.0 Live + Calamares ISO automatically:
+curl -fsSL https://raw.githubusercontent.com/PasanRS/Raksha-OS/main/install.sh | bash -s -- --download-iso
+```
+
+> **Terminal Identity (`rakshafetch`):** Hosted directly in [`overlay/usr/share/raksha/raksha_sigil.txt`](overlay/usr/share/raksha/raksha_sigil.txt) and [`fastfetch/config.jsonc`](fastfetch/config.jsonc), installed to `/usr/local/bin/rakshafetch` with an interactive-only Bash/Zsh startup hook (`RAKSHA_NO_FETCH=1` disables auto-display if desired).
+
+</details>
+
+<details open>
+<summary><b>Option B — Bootable Raksha OS v5.2.0 Live USB + Calamares (Bare Metal)</b></summary>
 
 <br/>
 
@@ -209,32 +237,31 @@ Raksha currently offers **three installation paths**. Choose the one that fits y
 </details>
 
 <details>
-<summary><b>Option B — Network-assisted conversion of an existing Debian 13 installation</b></summary>
+<summary><b>Option C — Manual Debian 13 conversion script (inspect-first)</b></summary>
 
 <br/>
 
-A separate, dry-run-first **Debian 13 (Trixie)** conversion script is included at [`scripts/setup/convert-debian-to-raksha.sh`](scripts/setup/convert-debian-to-raksha.sh). It is **not** a Fedora/Arch/Ubuntu universal installer or a PXE/netboot replacement for Calamares.
+A standalone, dry-run-first **Debian 13 (Trixie)** conversion script is included at [`scripts/setup/convert-debian-to-raksha.sh`](scripts/setup/convert-debian-to-raksha.sh).
 
 ```bash
-# Download the conversion script — do not pipe an unreviewed script into sudo.
+# Download and inspect the conversion script before running:
 curl --fail --location --show-error \
   https://raw.githubusercontent.com/PasanRS/Raksha-OS/main/scripts/setup/convert-debian-to-raksha.sh \
   --output convert-debian-to-raksha.sh
 
-# Inspect the script and run the non-mutating preflight.
 less convert-debian-to-raksha.sh
-bash convert-debian-to-raksha.sh --skip-runtime
+bash convert-debian-to-raksha.sh
 
-# Only after reviewing the preflight and backups:
-sudo bash convert-debian-to-raksha.sh --apply --skip-runtime
+# Apply after reviewing the preflight:
+sudo bash convert-debian-to-raksha.sh --apply
 ```
 
-The conversion script includes backup, package-diversion, OS branding, Sentry watchdog installation, and schema-validation provisions. Consult [the complete Debian conversion guide](docs/DEBIAN_CONVERSION.md) before performing a live conversion.
+The conversion script includes backup, package-diversion, OS branding, `rakshafetch` braille sigil integration, Ash runtime installation, Sentry watchdog installation, and schema-validation provisions. Consult [the complete Debian conversion guide](docs/DEBIAN_CONVERSION.md) before performing a live conversion.
 
 </details>
 
 <details>
-<summary><b>Option C — Build from source (development)</b></summary>
+<summary><b>Option D — Build from source (development)</b></summary>
 
 <br/>
 
@@ -270,8 +297,9 @@ Read [the ISO package manifest](docs/ISO_PACKAGE_MANIFEST.md) and [the system bl
 | Executive Harness & Trinity | Source & systemd units included; loopback-only by default |
 | Native Sentry Watchdog | Integrated `sentry-watchdog.service` adapted from [Sentry V2](https://github.com/PasanRS/Sentry-V2) |
 | Fresh memory & privacy scrub | Zero maintainer credentials, personal memories, or pre-paired sessions shipped |
-| Debian 13 network conversion | Dry-run-first converter targeting native Debian 13 (Trixie) |
-| Cross-distribution conversion | Not currently supported as a public installer |
+| Terminal sigil &amp; Fastfetch | Tracked braille yantra sigil, `fastfetch` config, `rakshafetch` CLI, and interactive Bash/Zsh hook |
+| Online `curl` installer (`install.sh`) | Seamless auto-detect installer (Debian 13 full conversion, universal Linux cognitive layer, identity-only, ISO fetcher) |
+| Debian 13 network conversion | Dry-run-first converter targeting native Debian 13 (Trixie) with source fallback &amp; verified offline bundle support |
 
 </details>
 
